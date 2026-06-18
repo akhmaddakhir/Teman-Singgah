@@ -730,13 +730,15 @@ $unavailable = array_unique($unavailable);
             <div class="date-input-field">
               <div class="booking-field">
                 <label for="checkin">Check-in</label>
-                <input type="text" inputmode="date" class="calendar-input" id="checkinInput"
-                  placeholder="Tambahkan Tanggal" required />
+                <input type="text" inputmode="none" class="calendar-input" id="checkinInput"
+                  placeholder="Tambahkan Tanggal" autocomplete="off" autocorrect="off" autocapitalize="off"
+                  spellcheck="false" readonly required />
               </div>
               <div class="booking-field">
                 <label for="checkout">Check-out</label>
-                <input type="text" inputmode="date" class="calendar-input" id="checkoutInput"
-                  placeholder="Tambahkan Tanggal" required />
+                <input type="text" inputmode="none" class="calendar-input" id="checkoutInput"
+                  placeholder="Tambahkan Tanggal" autocomplete="off" autocorrect="off" autocapitalize="off"
+                  spellcheck="false" readonly required />
               </div>
             </div>
             <div class="booking-field">
@@ -874,7 +876,7 @@ $unavailable = array_unique($unavailable);
   <script>
     window.UNAVAILABLE_DATES = <?= json_encode(array_values($unavailable)) ?>;
   </script>
-  <script src="../scripts/detail_card.js"></script>
+  <script src="../scripts/detail_card.js?v=map-20260618"></script>
   <?php if ($can_review): ?>
     <script src="../../popups/review_popup.js"></script>
   <?php endif; ?>

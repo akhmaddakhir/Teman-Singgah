@@ -89,7 +89,7 @@ window.addEventListener("load", () => {
   });
 
   L.tileLayer(
-    "https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=PBFnHRklSQlvVTijrhUb",
+    "https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=MvkNahrPjhNe3wmm5F3P",
     {
       attribution: "© MapTiler © OpenStreetMap",
       tileSize: 512,

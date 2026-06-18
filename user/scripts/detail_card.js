@@ -17,8 +17,13 @@ window.addEventListener("load", () => {
   });
 
   L.tileLayer(
-    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    { attribution: "© OpenStreetMap contributors", maxZoom: 19 },
+    "https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=3oMXGVNGfEkuJhW22e8d",
+    {
+      attribution: "© MapTiler © OpenStreetMap contributors",
+      tileSize: 512,
+      zoomOffset: -1,
+      maxZoom: 20,
+    },
   ).addTo(map);
 
   const icon = L.divIcon({
@@ -362,9 +367,9 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="empty-div"></div>
             </div>
             <div class="weekday-row">
-              <div class="weekday-name">S</div><div class="weekday-name">S</div>
-              <div class="weekday-name">S</div><div class="weekday-name">R</div>
-              <div class="weekday-name">K</div><div class="weekday-name">J</div>
+              <div class="weekday-name">S</div><div class="weekday-name">M</div>
+              <div class="weekday-name">T</div><div class="weekday-name">W</div>
+              <div class="weekday-name">T</div><div class="weekday-name">F</div>
               <div class="weekday-name">S</div>
             </div>
             <div class="calendar-body"></div>
@@ -376,9 +381,9 @@ document.addEventListener("DOMContentLoaded", () => {
               <i class="ph-bold ph-caret-right"></i>
             </div>
             <div class="weekday-row">
-              <div class="weekday-name">S</div><div class="weekday-name">S</div>
-              <div class="weekday-name">S</div><div class="weekday-name">R</div>
-              <div class="weekday-name">K</div><div class="weekday-name">J</div>
+              <div class="weekday-name">S</div><div class="weekday-name">M</div>
+              <div class="weekday-name">T</div><div class="weekday-name">W</div>
+              <div class="weekday-name">T</div><div class="weekday-name">F</div>
               <div class="weekday-name">S</div>
             </div>
             <div class="calendar-body"></div>

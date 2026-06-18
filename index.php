@@ -149,12 +149,12 @@ $favorit_rows = fetchAll($q_favorit);
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cari Penginapan | Teman Singgah</title>
   <link rel="icon" href="assets/logo/logo_temansinggah.svg" />
-  <link rel="stylesheet" href="components/root.css" />
-  <link rel="stylesheet" href="components/navbar.css" />
+  <link rel="stylesheet" href="components/root.css?v=layout-20260618" />
+  <link rel="stylesheet" href="components/navbar.css?v=layout-20260618" />
   <link rel="stylesheet" href="components/search_bar.css" />
   <link rel="stylesheet" href="components/footer.css" />
   <link rel="stylesheet" href="popups/auth.css" />
-  <link rel="stylesheet" href="user/styles/home.css" />
+  <link rel="stylesheet" href="user/styles/home.css?v=layout-20260618" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link

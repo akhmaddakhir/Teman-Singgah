@@ -104,6 +104,7 @@
   --space-32: 2rem;
   --space-40: 2.5rem;
   --space-48: 3rem;
+  --space-56: 3.5rem;
   --space-64: 4rem;
   --space-80: 5rem;
   --space-96: 6rem;
@@ -144,7 +145,7 @@
   --container-sm: 640px;
   --container-md: 768px;
   --container-lg: 1024px;
-  --container-xl: 1280px;
+  --container-xl: 1350px;
   --container-2xl: 1440px;
   --container-full: 100vh;
 

@@ -81,9 +81,11 @@ session_start();
       zoomControl: false,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors',
-      maxZoom: 19,
+    L.tileLayer('https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=MvkNahrPjhNe3wmm5F3P', {
+      attribution: '© MapTiler © OpenStreetMap contributors',
+      tileSize: 512,
+      zoomOffset: -1,
+      maxZoom: 20,
     }).addTo(map);
 
     const icon = L.divIcon({

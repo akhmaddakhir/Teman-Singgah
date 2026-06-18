@@ -93,10 +93,12 @@ function initializeMap() {
     });
 
     L.tileLayer(
-      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      "https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=MvkNahrPjhNe3wmm5F3P",
       {
-        attribution: "© OpenStreetMap contributors",
-        maxZoom: 19,
+        attribution: "© MapTiler © OpenStreetMap contributors",
+        tileSize: 512,
+        zoomOffset: -1,
+        maxZoom: 20,
       },
     ).addTo(map);
 

@@ -1,9 +1,11 @@
-﻿<?php
-session_start();
+<?php
+require_once __DIR__ . '/includes/session.php';
 
 $isLoggedIn = isset($_SESSION['nama']);
 $userInitial = $isLoggedIn ? strtoupper(mb_substr($_SESSION['nama'], 0, 1)) : '';
 $userName = $isLoggedIn ? $_SESSION['nama'] : '';
+$userRole = $_SESSION['role'] ?? 'User';
+$userHasHostListing = false;
 
 $userPhoto = '';
 if (!empty($_SESSION['photo']) && file_exists("assets/uploads/photos/" . $_SESSION['photo'])) {
@@ -11,6 +13,24 @@ if (!empty($_SESSION['photo']) && file_exists("assets/uploads/photos/" . $_SESSI
 }
 
 include "koneksi.php";
+
+if ($isLoggedIn && !empty($_SESSION['id'])) {
+  $stmtHostListing = mysqli_prepare($koneksi, 'SELECT 1 FROM listings WHERE host_id = ? LIMIT 1');
+  if ($stmtHostListing) {
+    $userId = (int) $_SESSION['id'];
+    mysqli_stmt_bind_param($stmtHostListing, 'i', $userId);
+    mysqli_stmt_execute($stmtHostListing);
+    mysqli_stmt_store_result($stmtHostListing);
+    $userHasHostListing = mysqli_stmt_num_rows($stmtHostListing) > 0;
+    mysqli_stmt_close($stmtHostListing);
+
+    if ($userHasHostListing) {
+      $userRole = 'Host';
+      $_SESSION['role'] = 'Host';
+      $_SESSION['host_id'] = $userId;
+    }
+  }
+}
 
 function fetchAll($result)
 {
@@ -76,7 +96,7 @@ function renderSeeAllCard($rows_preview)
   echo '</div><span class="see-all-label">Lihat Semua</span></a>';
 }
 
-// ── 1. Destinasi Populer ─────────────────────────────────────────────────────
+// -- 1. Destinasi Populer -----------------------------------------------------
 // 1 listing per kota unik (max 5), sorted by jumlah booking terbanyak
 $q_destinasi = mysqli_query($koneksi, "
     SELECT
@@ -103,7 +123,7 @@ while ($row = mysqli_fetch_assoc($q_destinasi)) {
     break;
 }
 
-// ── 2. Rekomendasi Untukmu ───────────────────────────────────────────────────
+// -- 2. Rekomendasi Untukmu ---------------------------------------------------
 // Random
 $q_rekomendasi = mysqli_query($koneksi, "
     SELECT
@@ -120,7 +140,7 @@ $q_rekomendasi = mysqli_query($koneksi, "
 ");
 $rekomendasi_rows = fetchAll($q_rekomendasi);
 
-// ── 3. Favorit Traveler ─────────────────────────────────────────────────────
+// -- 3. Favorit Traveler -----------------------------------------------------
 $q_favorit = mysqli_query($koneksi, "
     SELECT
     l.id, l.judul, l.lokasi, l.harga_malam,
@@ -185,7 +205,12 @@ $favorit_rows = fetchAll($q_favorit);
         </a>
         <div class="icon-buttons">
           <?php if ($isLoggedIn): ?>
-            <button class="icon-button profile" aria-label="Profile" <?= $userPhoto ? 'style="padding:0;overflow:hidden;"' : '' ?>>
+            <button
+              class="icon-button profile"
+              aria-label="Profile"
+              data-user-role="<?= htmlspecialchars($userRole, ENT_QUOTES, 'UTF-8') ?>"
+              data-has-host-listing="<?= $userHasHostListing ? 'true' : 'false' ?>"
+              <?= $userPhoto ? 'style="padding:0;overflow:hidden;"' : '' ?>>
               <?php if ($userPhoto): ?>
                 <img src="<?= $userPhoto ?>" alt="Foto Profil"
                   style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
@@ -270,7 +295,7 @@ $favorit_rows = fetchAll($q_favorit);
     <div id="guestCounterDropdown"></div>
 
 
-    <!-- ── 1. Destinasi Populer ──────────────────────────────────────────── -->
+    <!-- -- 1. Destinasi Populer -------------------------------------------- -->
     <?php if (!empty($destinasi_rows)): ?>
       <section class="card-section">
         <span class="section-header">
@@ -301,7 +326,7 @@ $favorit_rows = fetchAll($q_favorit);
     <?php endif; ?>
 
 
-    <!-- ── 2. Penginapan di Dekat Anda (via JS geolocation) ─────────────── -->
+    <!-- -- 2. Penginapan di Dekat Anda (via JS geolocation) --------------- -->
     <div class="card-section" id="section-nearby" style="display:none;">
       <div class="section-header">
         <h2 class="section-title">Penginapan di Dekat Anda</h2>
@@ -316,7 +341,7 @@ $favorit_rows = fetchAll($q_favorit);
     </div>
 
 
-    <!-- ── 3. Rekomendasi Untukmu ────────────────────────────────────────── -->
+    <!-- -- 3. Rekomendasi Untukmu ------------------------------------------ -->
     <div class="card-section">
       <div class="section-header">
         <h2 class="section-title">Rekomendasi Untukmu</h2>
@@ -340,7 +365,7 @@ $favorit_rows = fetchAll($q_favorit);
     </div>
 
 
-    <!-- ── 4. Favorit Traveler ───────────────────────────────────────────── -->
+    <!-- -- 4. Favorit Traveler --------------------------------------------- -->
     <div class="card-section">
       <div class="section-header">
         <h2 class="section-title">Favorit Traveler</h2>
@@ -427,11 +452,11 @@ $favorit_rows = fetchAll($q_favorit);
       localStorage.removeItem('userPhoto');
     <?php endif; ?>
   </script>
-  <script src="components/navbar.js"></script>
+  <script src="components/navbar.js?v=dropdown-20260622"></script>
   <script src="components/search_bar.js"></script>
   <script src="user/scripts/wishlist.js"></script>
 
-  <!-- ── Geolocation → Penginapan di Dekat Anda ──────────────────────────── -->
+  <!-- -- Geolocation ? Penginapan di Dekat Anda ---------------------------- -->
   <script>
       (function () {
         const section = document.getElementById('section-nearby');
@@ -540,7 +565,7 @@ $favorit_rows = fetchAll($q_favorit);
             <span class="auth-divider-line"></span>
           </div>
           <div class="auth-social-icons">
-            <button type="button" class="auth-social-icon" aria-label="Lanjutkan dengan Google" id="btnSocialGoogle">
+            <button type="button" class="auth-social-icon" aria-label="Lanjutkan dengan Google" id="btnSocialGoogle" data-google-login>
               <img src="assets/icons/google.svg" alt="Google" style="width:22px;height:22px;" />
             </button>
             <button type="button" class="auth-social-icon" aria-label="Lanjutkan dengan Apple" id="btnSocialApple">
@@ -597,7 +622,7 @@ $favorit_rows = fetchAll($q_favorit);
               <span class="auth-divider-line"></span>
             </div>
             <div class="auth-social-icons">
-              <button type="button" class="auth-social-icon" aria-label="Google"><img src="assets/icons/google.svg"
+              <button type="button" class="auth-social-icon" aria-label="Google" data-google-login><img src="assets/icons/google.svg"
                   alt="Google" style="width:22px;height:22px;" /></button>
               <button type="button" class="auth-social-icon" aria-label="Apple"><img src="assets/icons/apple.svg"
                   alt="Apple" style="width:22px;height:22px;" /></button>
@@ -669,7 +694,7 @@ $favorit_rows = fetchAll($q_favorit);
               <span class="auth-divider-line"></span>
             </div>
             <div class="auth-social-icons">
-              <button type="button" class="auth-social-icon" aria-label="Google"><img src="assets/icons/google.svg"
+              <button type="button" class="auth-social-icon" aria-label="Google" data-google-login><img src="assets/icons/google.svg"
                   alt="Google" style="width:22px;height:22px;" /></button>
               <button type="button" class="auth-social-icon" aria-label="Apple"><img src="assets/icons/apple.svg"
                   alt="Apple" style="width:22px;height:22px;" /></button>

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/teman_singgah/auth/guard_host.php';
 
 $host = 'localhost';
@@ -138,7 +138,7 @@ function badge_payout(string $s): array
     <title>Pendapatan | Teman Singgah</title>
     <link rel="icon" href="/teman_singgah/assets/logo/logo_temansinggah.svg" />
     <link rel="stylesheet" href="../../../components/root.css" />
-    <link rel="stylesheet" href="../../../components/navbar.css" />
+    <link rel="stylesheet" href="../../../components/navbar.css?v=host-dropdown-20260618" />
     <link rel="stylesheet" href="../../../components/footer.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -153,119 +153,117 @@ function badge_payout(string $s): array
             max-width: var(--container-xl);
             margin: 0 auto;
             margin-top: 112px;
-            padding: 0 var(--space-24) var(--space-80);
+            padding: 0 var(--space-32) var(--space-96);
         }
 
         .page-header {
-            margin-bottom: 2rem;
+            margin-bottom: var(--space-32);
         }
 
         .page-header h1 {
-            font-family: 'Inter', sans-serif;
-            font-size: 1.75rem;
-            font-weight: 600;
-            color: #1a1a1a;
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            color: var(--color-text-primary);
+            line-height: 1.2;
         }
 
         .page-header p {
-            font-size: .875rem;
-            color: #888;
-            margin-top: .25rem;
+            font-size: var(--text-base);
+            color: var(--color-text-secondary);
+            margin-top: var(--space-8);
+            line-height: 1.6;
         }
 
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.75rem;
+            gap: var(--space-24);
+            margin-bottom: var(--space-24);
         }
 
         .stat-card {
-            background: #fff;
-            border: 1px solid #ececec;
-            border-radius: 16px;
-            padding: 1.25rem 1.5rem 1.375rem;
-            transition: box-shadow .2s;
-        }
-
-        .stat-card:hover {
-            box-shadow: 0 4px 20px rgba(0, 0, 0, .07);
+            background: var(--color-bg-card);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-24);
+            box-shadow: var(--shadow-card);
         }
 
         .stat-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
-            margin-bottom: .875rem;
+            font-size: var(--text-lg);
+            margin-bottom: var(--space-14);
         }
 
         .stat-icon.green {
-            background: #f0fdf4;
-            color: #1D9E75;
+            background: var(--color-success-light);
+            color: var(--color-success);
         }
 
         .stat-icon.yellow {
-            background: #fff7ed;
-            color: #d97706;
+            background: var(--color-warning-light);
+            color: var(--color-warning);
         }
 
         .stat-icon.blue {
-            background: #eff6ff;
-            color: #3b82f6;
+            background: var(--color-info-light);
+            color: var(--color-info);
         }
 
         .stat-icon.red {
-            background: #fff1f2;
-            color: #e24b4a;
+            background: var(--color-error-light);
+            color: var(--color-error);
         }
 
         .stat-label {
-            font-size: .72rem;
-            font-weight: 500;
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
             text-transform: uppercase;
-            letter-spacing: .06em;
-            color: #999;
-            margin-bottom: .375rem;
+            letter-spacing: var(--space-letter);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-6);
         }
 
         .stat-value {
-            font-size: 1.4rem;
-            font-weight: 700;
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
             line-height: 1.2;
-            color: #1a1a1a;
+            color: var(--color-text-primary);
         }
 
         .stat-sub {
-            font-size: .75rem;
-            color: #bbb;
-            margin-top: .3rem;
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            margin-top: var(--space-6);
         }
 
         .bank-info-card {
-            background: var(--color-bg-card, #fff);
-            border: 1px solid var(--color-border-subtle, #ececec);
-            border-radius: 16px;
-            padding: 1rem 1.5rem;
-            margin-bottom: 1.75rem;
+            background: var(--color-bg-card);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-20) var(--space-24);
+            margin-bottom: var(--space-24);
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: var(--space-16);
             flex-wrap: wrap;
+            box-shadow: var(--shadow-card);
         }
 
         .bank-icon {
-            width: 40px;
-            height: 40px;
-            background: var(--color-primary-light, #f5e6d3);
-            border-radius: 40px;
+            width: 42px;
+            height: 42px;
+            background: var(--color-primary-light);
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--color-primary, #8B5A2B);
+            color: var(--color-primary);
             font-size: 1.3rem;
         }
 
@@ -274,56 +272,61 @@ function badge_payout(string $s): array
         }
 
         .bank-label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--color-text-secondary, #666);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            color: var(--color-text-secondary);
+            letter-spacing: var(--space-letter);
         }
 
         .bank-value {
-            font-weight: 600;
-            color: var(--color-text-primary, #1a1a1a);
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            color: var(--color-text-primary);
+            line-height: 1.5;
+            margin-top: var(--space-4);
         }
 
         .bank-warning {
-            color: var(--color-error, #e24b4a);
+            color: var(--color-error);
         }
 
         .btn-ubah-rekening {
             background: transparent;
-            border: 1.5px solid var(--color-border-strong, #ccc);
-            padding: 0.5rem 1.2rem;
-            border-radius: 30px;
-            font-weight: 600;
+            border: 1.5px solid var(--color-border-strong);
+            padding: var(--space-10) var(--space-20);
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
             cursor: pointer;
-            transition: all 0.2s;
-            color: var(--color-text-primary, #333);
+            transition: all var(--transition-base);
+            color: var(--color-text-primary);
         }
 
         .btn-ubah-rekening:hover {
-            background: var(--color-bg-section, #f5f5f5);
-            border-color: var(--color-primary, #8B5A2B);
+            background: var(--color-bg-section);
+            color: var(--color-primary);
         }
 
         .chart-card {
-            background: #fff;
-            border: 1px solid #ececec;
-            border-radius: 16px;
-            padding: 1.5rem 1.75rem;
-            margin-bottom: 1.75rem;
+            background: var(--color-bg-card);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-24);
+            margin-bottom: var(--space-32);
+            box-shadow: var(--shadow-card);
         }
 
         .chart-card-title {
-            font-family: 'Inter', sans-serif;
-            font-size: 1rem;
-            font-weight: 600;
-            color: #1a1a1a;
-            margin-bottom: 1.5rem;
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-24);
         }
 
         .bar-chart {
             display: flex;
             align-items: flex-end;
-            gap: .875rem;
+            gap: var(--space-14);
             height: 150px;
         }
 
@@ -332,34 +335,29 @@ function badge_payout(string $s): array
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: .4rem;
+            gap: var(--space-6);
             height: 100%;
             justify-content: flex-end;
         }
 
         .bar-amount {
-            font-size: .6rem;
-            color: #aaa;
+            font-size: var(--text-xs);
+            color: var(--color-text-hint);
             text-align: center;
             white-space: nowrap;
         }
 
         .bar-fill {
             width: 100%;
-            background: var(--color-primary, #8B5A2B);
-            border-radius: 6px 6px 0 0;
+            background: var(--color-primary);
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
             min-height: 4px;
             opacity: .85;
-            transition: opacity .2s;
-        }
-
-        .bar-col:hover .bar-fill {
-            opacity: 1;
         }
 
         .bar-label {
-            font-size: .67rem;
-            color: #aaa;
+            font-size: var(--text-xs);
+            color: var(--color-text-secondary);
             white-space: nowrap;
         }
 
@@ -368,24 +366,22 @@ function badge_payout(string $s): array
             align-items: center;
             justify-content: center;
             height: 150px;
-            color: #bbb;
-            font-size: .875rem;
+            color: var(--color-text-hint);
+            font-size: var(--text-sm);
         }
 
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            inset: 0;
+            background: var(--color-bg-overlay);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 1000;
+            z-index: var(--z-modal);
             visibility: hidden;
             opacity: 0;
-            transition: all 0.2s;
+            transition: all var(--transition-fast);
+            padding: var(--space-16);
         }
 
         .modal-overlay.active {
@@ -394,11 +390,12 @@ function badge_payout(string $s): array
         }
 
         .modal-container {
-            background: var(--color-bg-card, #fff);
-            border-radius: 24px;
+            background: var(--color-bg-card);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-3xl);
             max-width: 500px;
-            width: 90%;
-            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            box-shadow: var(--shadow-dropdown);
             animation: modalFadeIn 0.2s ease;
         }
 
@@ -418,106 +415,133 @@ function badge_payout(string $s): array
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1.2rem 1.5rem;
-            border-bottom: 1px solid var(--color-border-subtle, #ececec);
+            padding: var(--space-20) var(--space-24) var(--space-16);
+            border-bottom: 1.5px solid var(--color-border-subtle);
         }
 
         .modal-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--color-text-primary, #1a1a1a);
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--color-text-primary);
         }
 
         .modal-close {
             background: none;
             border: none;
-            font-size: 1.5rem;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            font-size: var(--text-xl);
             cursor: pointer;
-            color: var(--color-text-secondary, #999);
+            color: var(--color-text-secondary);
+            transition: all var(--transition-base);
+        }
+
+        .modal-close:hover {
+            background: var(--color-bg-section);
+            color: var(--color-text-primary);
         }
 
         .modal-body {
-            padding: 1.5rem;
+            padding: var(--space-24);
             display: flex;
             flex-direction: column;
-            gap: 1.2rem;
+            gap: var(--space-16);
         }
 
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: var(--space-6);
         }
 
         .form-group label {
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: var(--color-text-primary, #333);
+            font-weight: var(--font-semibold);
+            font-size: var(--text-sm);
+            color: var(--color-text-primary);
         }
 
         .form-group input {
-            padding: 0.7rem 1rem;
-            border: 1.5px solid var(--color-border, #ddd);
-            border-radius: 12px;
-            font-family: inherit;
-            background: var(--color-bg-input, #fff);
+            padding: var(--space-12) var(--space-14);
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-family: var(--font-family);
+            font-size: var(--text-base);
+            color: var(--color-text-primary);
+            background: var(--color-bg-card);
+            outline: none;
+            transition: all var(--transition-fast);
         }
 
         .form-group input:focus {
-            outline: none;
-            border-color: var(--color-primary, #8B5A2B);
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px rgba(139, 37, 0, 0.08);
         }
 
         .modal-footer {
-            padding: 1rem 1.5rem;
-            border-top: 1px solid var(--color-border-subtle, #ececec);
+            padding: var(--space-16) var(--space-24);
+            border-top: 1.5px solid var(--color-border-subtle);
             display: flex;
             justify-content: flex-end;
-            gap: 0.8rem;
+            gap: var(--space-8);
         }
 
         .btn-primary {
-            background: var(--color-primary, #8B5A2B);
-            color: white;
-            border: none;
-            padding: 0.6rem 1.5rem;
-            border-radius: 30px;
-            font-weight: 600;
+            background: var(--color-primary);
+            color: var(--color-text-inverse);
+            border: 1.5px solid transparent;
+            padding: var(--space-12) var(--space-20);
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
             cursor: pointer;
+            transition: all var(--transition-base);
         }
 
         .btn-primary:hover {
-            background: var(--color-primary-hover, #7a4a1f);
+            background: var(--color-primary-hover);
+        }
+
+        .btn-primary:active {
+            background: var(--color-primary-active);
+            transform: scale(0.99);
         }
 
         .btn-secondary {
             background: transparent;
-            border: 1.5px solid var(--color-border-strong, #ccc);
-            padding: 0.6rem 1.5rem;
-            border-radius: 30px;
-            font-weight: 600;
+            border: 1.5px solid var(--color-border-strong);
+            padding: var(--space-12) var(--space-20);
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
             cursor: pointer;
+            transition: all var(--transition-base);
+            color: var(--color-text-primary);
+        }
+
+        .btn-secondary:hover {
+            color: var(--color-primary);
+            background: var(--color-bg-section);
         }
 
         .section-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: 1rem;
+            gap: var(--space-16);
+            margin-bottom: var(--space-16);
             flex-wrap: wrap;
         }
 
         .section-title {
-            font-family: 'Inter', sans-serif;
-            font-size: 1rem;
-            font-weight: 600;
-            color: #1a1a1a;
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
+            color: var(--color-text-primary);
         }
 
         .filter-group {
             display: flex;
-            gap: .5rem;
+            gap: var(--space-12);
             flex-wrap: wrap;
         }
 
@@ -547,22 +571,18 @@ function badge_payout(string $s): array
         .payouts-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 1rem;
+            gap: var(--space-24);
         }
 
         .payout-card {
-            background: #fff;
-            border: 1px solid #ececec;
-            border-radius: 16px;
-            padding: 1.25rem 1.375rem;
+            background: var(--color-bg-card);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-24);
             display: flex;
             flex-direction: column;
-            gap: .875rem;
-            transition: box-shadow .2s;
-        }
-
-        .payout-card:hover {
-            box-shadow: 0 4px 20px rgba(0, 0, 0, .07);
+            gap: var(--space-16);
+            box-shadow: var(--shadow-card);
         }
 
         .payout-card-header {
@@ -572,134 +592,186 @@ function badge_payout(string $s): array
         }
 
         .payout-id {
-            font-size: .72rem;
-            font-weight: 500;
-            color: #bbb;
-            letter-spacing: .04em;
+            font-size: var(--text-xs);
+            font-weight: var(--font-medium);
+            color: var(--color-text-hint);
+            letter-spacing: var(--space-letter);
         }
 
         .card-badge {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: .3rem .75rem;
-            border-radius: 20px;
-            font-size: .72rem;
-            font-weight: 600;
+            gap: var(--space-8);
+            padding: var(--space-8) var(--space-16);
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
         }
 
         .badge-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-full);
             flex-shrink: 0;
         }
 
         .card-badge.scheduled {
-            background: #fff7ed;
-            color: #c2410c;
+            background: var(--color-warning-light);
+            color: var(--color-warning);
         }
 
         .card-badge.scheduled .badge-dot {
-            background: #c2410c;
+            background: var(--color-warning);
         }
 
         .card-badge.processing {
-            background: #eff6ff;
-            color: #2563eb;
+            background: var(--color-info-light);
+            color: var(--color-info);
         }
 
         .card-badge.processing .badge-dot {
-            background: #2563eb;
+            background: var(--color-info);
         }
 
         .card-badge.completed {
-            background: #f0fdf4;
-            color: #15803d;
+            background: var(--color-success-light);
+            color: var(--color-success);
         }
 
         .card-badge.completed .badge-dot {
-            background: #15803d;
+            background: var(--color-success);
         }
 
         .card-badge.failed {
-            background: #fff1f2;
-            color: #be123c;
+            background: var(--color-error-light);
+            color: var(--color-error);
         }
 
         .card-badge.failed .badge-dot {
-            background: #be123c;
+            background: var(--color-error);
         }
 
         .payout-amount {
-            font-family: 'Inter', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #1a1a1a;
-            letter-spacing: -.01em;
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--color-text-primary);
         }
 
         .payout-divider {
-            height: 1px;
-            background: #f0f0f0;
+            height: 1.5px;
+            background: var(--color-border-subtle);
         }
 
         .payout-detail {
             display: flex;
             flex-direction: column;
-            gap: .5rem;
+            gap: var(--space-8);
         }
 
         .detail-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: .5rem;
+            gap: var(--space-8);
         }
 
         .detail-label {
-            font-size: .75rem;
-            color: #999;
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: var(--space-6);
         }
 
         .detail-value {
-            font-size: .775rem;
-            font-weight: 500;
-            color: #333;
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--color-text-primary);
             text-align: right;
         }
 
         .failure-note {
             display: flex;
             align-items: flex-start;
-            gap: 6px;
-            background: #fff1f2;
-            border: 1px solid #fecdd3;
-            border-radius: 10px;
-            padding: .625rem .875rem;
-            font-size: .75rem;
-            color: #be123c;
+            gap: var(--space-8);
+            background: var(--color-error-light);
+            border: 1.5px solid var(--color-error-light-active);
+            border-radius: var(--radius-lg);
+            padding: var(--space-10) var(--space-14);
+            font-size: var(--text-sm);
+            color: var(--color-error);
         }
 
         .empty-state {
             text-align: center;
-            padding: 4rem 1rem;
-            color: #bbb;
+            padding: var(--space-80) var(--space-24);
+            color: var(--color-text-hint);
             grid-column: 1 / -1;
         }
 
         .empty-state i {
-            font-size: 2.5rem;
+            font-size: var(--text-4xl);
             opacity: .4;
             display: block;
-            margin-bottom: .75rem;
+            margin-bottom: var(--space-12);
         }
 
         .empty-state p {
-            font-size: .875rem;
+            font-size: var(--text-base);
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid,
+            .payouts-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-content {
+                margin-top: 92px;
+                padding: 0 var(--space-16) var(--space-64);
+            }
+
+            .stats-grid,
+            .payouts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bank-info-card,
+            .section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .btn-ubah-rekening,
+            .filter-group,
+            .modal-footer,
+            .btn-primary,
+            .btn-secondary {
+                width: 100%;
+            }
+
+            .filter-item,
+            .btn-primary,
+            .btn-secondary {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .modal-footer {
+                flex-direction: column-reverse;
+            }
+
+            .bar-chart {
+                gap: var(--space-8);
+                overflow-x: auto;
+                padding-bottom: var(--space-4);
+            }
+
+            .bar-col {
+                min-width: 72px;
+            }
         }
     </style>
 </head>
@@ -885,7 +957,7 @@ function badge_payout(string $s): array
                                     <?php if ($p['bank_name'] && $p['account_number']): ?>
                                         <?= htmlspecialchars($p['bank_name']) ?> — <?= htmlspecialchars($p['account_number']) ?>
                                     <?php else: ?>
-                                        <span style="color:#ccc">Belum diisi</span>
+                                        <span style="color:var(--color-text-hint)">Belum diisi</span>
                                     <?php endif; ?>
                                 </span>
                             </div>
@@ -959,7 +1031,7 @@ function badge_payout(string $s): array
         </div>
     </footer>
 
-    <script src="../../../components/navbar.js"></script>
+    <script src="../../../components/navbar.js?v=dropdown-20260622"></script>
     <script>
         const modal = document.getElementById('bankModal');
         const openBtn = document.getElementById('openModalBtn');

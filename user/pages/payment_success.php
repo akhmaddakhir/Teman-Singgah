@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 require_once '../../koneksi.php';
 
 // Hanya bisa diakses setelah proses booking berhasil
@@ -23,6 +23,8 @@ $stmt = $koneksi->prepare("
         b.metode_bayar,
         b.kode_promo,
         b.dibuat_pada,
+        t.status        AS status_transaksi,
+        t.jumlah        AS jumlah_dibayar,
         u.nama          AS nama_tamu,
         l.judul         AS nama_listing,
         l.tipe_properti,
@@ -31,7 +33,9 @@ $stmt = $koneksi->prepare("
     JOIN users    u ON u.id = b.user_id
     JOIN listings l ON l.id = b.listing_id
     LEFT JOIN listing_rooms r ON r.id = b.room_id
+    LEFT JOIN transactions t ON t.booking_id = b.id
     WHERE b.id = ?
+    ORDER BY t.id DESC
     LIMIT 1
 ");
 $stmt->bind_param('i', $booking_id);
@@ -51,6 +55,8 @@ $fmt_checkin = date('d M Y', strtotime($booking['checkin']));
 $fmt_checkout = date('d M Y', strtotime($booking['checkout']));
 $jumlah_malam = (new DateTime($booking['checkin']))->diff(new DateTime($booking['checkout']))->days;
 $total_fmt = 'Rp ' . number_format($booking['total_harga'], 0, ',', '.');
+$jumlah_dibayar_fmt = 'Rp ' . number_format($booking['jumlah_dibayar'] ?? 0, 0, ',', '.');
+$is_payment_success = ($booking['status_transaksi'] ?? '') === 'sukses';
 
 $metode_label = [
   'gopay' => 'GoPay',
@@ -77,7 +83,7 @@ $metode_tampil = $metode_label[$booking['metode_bayar']] ?? ucfirst($booking['me
   <link rel="stylesheet" href="../../components/root.css" />
   <link rel="stylesheet" href="../../components/navbar.css" />
   <link rel="stylesheet" href="../../popups/auth.css" />
-  <link rel="stylesheet" href="../styles/payment_success.css" />
+  <link rel="stylesheet" href="../styles/payment_success.css?v=colors-20260618c" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script type="module" src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js"></script>
 </head>
@@ -124,8 +130,8 @@ $metode_tampil = $metode_label[$booking['metode_bayar']] ?? ucfirst($booking['me
         </div>
         <h1 class="success-title">Booking Berhasil!</h1>
         <p class="success-desc">
-          Pembayaranmu telah dikonfirmasi sistem. Detail reservasi telah tercatat
-          di dashboard dan email konfirmasi telah dikirim.
+          Reservasimu telah tercatat. Pembayaran sedang menunggu verifikasi admin
+          sebelum reservasi dikonfirmasi.
         </p>
       </div>
 
@@ -181,7 +187,7 @@ $metode_tampil = $metode_label[$booking['metode_bayar']] ?? ucfirst($booking['me
           <?php if (!empty($booking['kode_promo'])): ?>
             <div class="receipt-item">
               <span class="receipt-label">Kode Promo</span>
-              <span class="receipt-value" style="color:#27ae60;">
+              <span class="receipt-value" style="color:var(--color-success);">
                 <i class="ph-bold ph-tag"></i>
                 <?= htmlspecialchars($booking['kode_promo']) ?>
               </span>
@@ -197,9 +203,12 @@ $metode_tampil = $metode_label[$booking['metode_bayar']] ?? ucfirst($booking['me
             <span class="receipt-total"><?= $total_fmt ?></span>
           </div>
           <span class="receipt-status">
-            <i class="ph-fill ph-seal-check"></i>
-            Lunas
+            <i class="ph-fill <?= $is_payment_success ? 'ph-seal-check' : 'ph-clock' ?>"></i>
+            <?= $is_payment_success ? 'Lunas' : 'Menunggu Verifikasi' ?>
           </span>
+        </div>
+        <div style="margin-top:10px; font-size:13px; color:var(--color-text-secondary);">
+          Dibayar sekarang: <strong><?= $jumlah_dibayar_fmt ?></strong>
         </div>
       </div>
 
@@ -250,7 +259,7 @@ $metode_tampil = $metode_label[$booking['metode_bayar']] ?? ucfirst($booking['me
     });
   </script>
 
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../popups/auth.js"></script>
 </body>
 

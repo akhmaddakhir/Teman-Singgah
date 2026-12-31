@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 
 if (!isset($_FILES['foto'])) {
     echo json_encode(['status' => 'error', 'message' => 'Tidak ada foto yang diupload']);

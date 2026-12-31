@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
 
 // Redirect jika belum login
@@ -22,13 +22,18 @@ if (!$user) {
   exit;
 }
 
+function e($value): string
+{
+  return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
 // Inisial nama untuk avatar fallback
 $inisial = strtoupper(mb_substr($user['nama'], 0, 1));
 
 // Path foto profil
 $photo_url = '';
 if (!empty($user['photo']) && file_exists("../../assets/uploads/photos/" . $user['photo'])) {
-  $photo_url = "/teman_singgah/assets/uploads/photos/" . htmlspecialchars($user['photo']);
+  $photo_url = "/teman_singgah/assets/uploads/photos/" . e($user['photo']);
 }
 
 // Format tanggal bergabung
@@ -38,6 +43,21 @@ if (!empty($user['tanggal_daftar'])) {
   $ts = strtotime($user['tanggal_daftar']);
   $tanggal_bergabung = $bulan_id[date('n', $ts) - 1] . ' ' . date('Y', $ts);
 }
+
+$profileDetails = [
+  ['pekerjaan', 'Pekerjaan', 'ph-briefcase'],
+  ['destinasi_impian', 'Destinasi impian', 'ph-globe-hemisphere-east'],
+  ['hobi', 'Saya melakukan banyak waktu untuk', 'ph-clock'],
+  ['hewan_peliharaan', 'Hewan peliharaan', 'ph-paw-print'],
+  ['dekade_lahir', 'Dekade kelahiran', 'ph-balloon'],
+  ['sekolah', 'Tempat bersekolah', 'ph-graduation-cap'],
+  ['bahasa', 'Bahasa', 'ph-translate'],
+  ['lagu_favorit', 'Lagu favorit', 'ph-music-note'],
+  ['lokasi', 'Lokasi', 'ph-map-pin'],
+  ['no_hp', 'Nomor telepon', 'ph-phone'],
+];
+
+$selectedInterests = array_values(array_filter(array_map('trim', explode(',', (string) ($user['minat'] ?? '')))));
 ?>
 <!doctype html>
 <html lang="id">
@@ -51,7 +71,7 @@ if (!empty($user['tanggal_daftar'])) {
   <link rel="stylesheet" href="../../components/navbar.css" />
   <link rel="stylesheet" href="../../components/footer.css" />
   <link rel="stylesheet" href="../../popups/auth.css" />
-  <link rel="stylesheet" href="../styles/account.css" />
+  <link rel="stylesheet" href="../styles/account.css?v=profile-values-20260623" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -110,7 +130,7 @@ if (!empty($user['tanggal_daftar'])) {
                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
             </button>
           <?php else: ?>
-            <button class="icon-button profile" aria-label="Profile"><?= $inisial ?></button>
+            <button class="icon-button profile" aria-label="Profile"><?= e($inisial) ?></button>
           <?php endif; ?>
           <button class="icon-button hamburger" aria-label="Hamburger"><i class="ph-bold ph-list"></i></button>
         </div>
@@ -144,7 +164,7 @@ if (!empty($user['tanggal_daftar'])) {
                   <img src="<?= $photo_url ?>" alt="Foto Profil"
                     style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
                 <?php else: ?>
-                  <?= $inisial ?>
+                  <?= e($inisial) ?>
                 <?php endif; ?>
               </div>
               <span>Tentang Saya</span>
@@ -177,11 +197,11 @@ if (!empty($user['tanggal_daftar'])) {
                 <?php if ($photo_url): ?>
                   <img src="<?= $photo_url ?>" alt="Foto Profil" />
                 <?php else: ?>
-                  <?= $inisial ?>
+                  <?= e($inisial) ?>
                 <?php endif; ?>
               </div>
-              <p class="profile-name"><?= htmlspecialchars($user['nama']) ?></p>
-              <span class="profile-role"><?= htmlspecialchars($user['role']) ?></span>
+              <p class="profile-name"><?= e($user['nama']) ?></p>
+              <span class="profile-role"><?= e($user['role']) ?></span>
             </div>
             <div class="profile-panel">
               <h3 class="panel-title">Lengkapi profilmu</h3>
@@ -199,35 +219,16 @@ if (!empty($user['tanggal_daftar'])) {
           <div class="section-divider"></div>
 
           <div class="info-grid">
-            <?php if (!empty($user['pekerjaan'])): ?>
+            <?php foreach ($profileDetails as [$key, $label, $icon]): ?>
+              <?php if (empty($user[$key])) continue; ?>
               <div class="info-card">
-                <div class="info-icon"><i class="ph-bold ph-briefcase"></i></div>
+                <div class="info-icon"><i class="ph-bold <?= e($icon) ?>"></i></div>
                 <div class="info-content">
-                  <span class="info-label">Pekerjaan</span>
-                  <span class="info-value"><?= htmlspecialchars($user['pekerjaan']) ?></span>
+                  <span class="info-label"><?= e($label) ?></span>
+                  <span class="info-value"><?= e($user[$key]) ?></span>
                 </div>
               </div>
-            <?php endif; ?>
-
-            <?php if (!empty($user['lokasi'])): ?>
-              <div class="info-card">
-                <div class="info-icon"><i class="ph-bold ph-map-pin"></i></div>
-                <div class="info-content">
-                  <span class="info-label">Lokasi</span>
-                  <span class="info-value"><?= htmlspecialchars($user['lokasi']) ?></span>
-                </div>
-              </div>
-            <?php endif; ?>
-
-            <?php if (!empty($user['bahasa'])): ?>
-              <div class="info-card">
-                <div class="info-icon"><i class="ph-bold ph-globe"></i></div>
-                <div class="info-content">
-                  <span class="info-label">Bahasa</span>
-                  <span class="info-value"><?= htmlspecialchars($user['bahasa']) ?></span>
-                </div>
-              </div>
-            <?php endif; ?>
+            <?php endforeach; ?>
 
             <?php if ($tanggal_bergabung): ?>
               <div class="info-card">
@@ -245,7 +246,19 @@ if (!empty($user['tanggal_daftar'])) {
             <div class="info-card">
               <div class="info-content">
                 <span class="info-label">Tentang Saya</span>
-                <span class="info-value"><?= nl2br(htmlspecialchars($user['tentang'])) ?></span>
+                <span class="info-value"><?= nl2br(e($user['tentang'])) ?></span>
+              </div>
+            </div>
+          <?php endif; ?>
+
+          <?php if (!empty($selectedInterests)): ?>
+            <div class="section-divider"></div>
+            <div class="interests-section">
+              <h3 class="activity-title">Minat Saya</h3>
+              <div class="interests-chips-row">
+                <?php foreach ($selectedInterests as $interest): ?>
+                  <span><?= e($interest) ?></span>
+                <?php endforeach; ?>
               </div>
             </div>
           <?php endif; ?>
@@ -317,7 +330,7 @@ if (!empty($user['tanggal_daftar'])) {
   </footer>
 
   <script src="../scripts/account.js"></script>
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../popups/auth.js"></script>
 </body>
 

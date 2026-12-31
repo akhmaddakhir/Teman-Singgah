@@ -1,11 +1,14 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
+require_once "../../includes/booking_email_notifications.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: /teman_singgah/index.php?auth=login");
     exit;
 }
+
+ensureEmailNotificationSchema($koneksi);
 
 $stmt = mysqli_prepare($koneksi, "SELECT * FROM users WHERE user_id = ?");
 mysqli_stmt_bind_param($stmt, "s", $_SESSION['user_id']);
@@ -26,6 +29,11 @@ $photo_url = '';
 if (!empty($user['photo']) && file_exists("../../assets/uploads/photos/" . $user['photo'])) {
     $photo_url = "/teman_singgah/assets/uploads/photos/" . htmlspecialchars($user['photo']);
 }
+
+$emailBookingEnabled = (int) ($user['email_booking_enabled'] ?? 1) === 1;
+$checkinReminderEnabled = (int) ($user['email_checkin_reminder_enabled'] ?? 1) === 1;
+$promoNotificationEnabled = (int) ($user['promo_notification_enabled'] ?? 0) === 1;
+$messageNotificationEnabled = (int) ($user['message_notification_enabled'] ?? 1) === 1;
 ?>
 <!doctype html>
 <html lang="id">
@@ -182,7 +190,7 @@ if (!empty($user['photo']) && file_exists("../../assets/uploads/photos/" . $user
                                     <span class="settings-item-sub">Kirim email saat pesanan berhasil dibuat</span>
                                 </div>
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="toggleEmailBooking" checked />
+                                    <input type="checkbox" id="toggleEmailBooking" data-pref="email_booking_enabled" <?= $emailBookingEnabled ? 'checked' : '' ?> />
                                     <span class="toggle-track"></span>
                                 </label>
                             </div>
@@ -193,7 +201,7 @@ if (!empty($user['photo']) && file_exists("../../assets/uploads/photos/" . $user
                                     <span class="settings-item-sub">Notifikasi H-1 sebelum tanggal check-in</span>
                                 </div>
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="toggleCheckinReminder" checked />
+                                    <input type="checkbox" id="toggleCheckinReminder" data-pref="email_checkin_reminder_enabled" <?= $checkinReminderEnabled ? 'checked' : '' ?> />
                                     <span class="toggle-track"></span>
                                 </label>
                             </div>
@@ -204,7 +212,7 @@ if (!empty($user['photo']) && file_exists("../../assets/uploads/photos/" . $user
                                     <span class="settings-item-sub">Terima info diskon dan promo terbaru</span>
                                 </div>
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="togglePromo" />
+                                    <input type="checkbox" id="togglePromo" data-pref="promo_notification_enabled" <?= $promoNotificationEnabled ? 'checked' : '' ?> />
                                     <span class="toggle-track"></span>
                                 </label>
                             </div>
@@ -215,7 +223,7 @@ if (!empty($user['photo']) && file_exists("../../assets/uploads/photos/" . $user
                                     <span class="settings-item-sub">Notifikasi saat ada pesan masuk</span>
                                 </div>
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="toggleMessages" checked />
+                                    <input type="checkbox" id="toggleMessages" data-pref="message_notification_enabled" <?= $messageNotificationEnabled ? 'checked' : '' ?> />
                                     <span class="toggle-track"></span>
                                 </label>
                             </div>
@@ -454,7 +462,7 @@ if (!empty($user['photo']) && file_exists("../../assets/uploads/photos/" . $user
         </div>
     </footer>
 
-    <script src="../../components/navbar.js"></script>
+    <script src="../../components/navbar.js?v=dropdown-20260622"></script>
     <script src="../../popups/auth.js"></script>
     <script src="../scripts/settings.js"></script>
     <script>

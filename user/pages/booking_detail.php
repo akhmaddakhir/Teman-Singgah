@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
 
 if (!isset($_SESSION['user_id'])) {
@@ -78,6 +78,16 @@ if (!$b) {
     header("Location: ./history.php");
     exit;
 }
+
+$stmt = mysqli_prepare($koneksi, "
+    SELECT id FROM reviews
+    WHERE user_id = ? AND (booking_id = ? OR (booking_id IS NULL AND listing_id = ?))
+    LIMIT 1
+");
+mysqli_stmt_bind_param($stmt, 'iii', $user['id'], $b['id'], $b['listing_id']);
+mysqli_stmt_execute($stmt);
+$sudah_review = mysqli_stmt_get_result($stmt)->fetch_assoc() !== null;
+mysqli_stmt_close($stmt);
 
 function badge_class(string $status): string
 {
@@ -424,10 +434,17 @@ $harga_per_malam_r = $malam > 0 ? round($subtotal / $malam) : $subtotal;
                                             class="action-button-full primary">
                                             <i class="ph-bold ph-repeat"></i> Pesan Lagi
                                         </a>
-                                        <a href="./review.php?booking_id=<?= $b['id'] ?>"
-                                            class="action-button-full secondary">
-                                            <i class="ph-bold ph-star"></i> Tulis Ulasan
-                                        </a>
+                                        <?php if ($sudah_review): ?>
+                                            <button type="button" class="action-button-full secondary" disabled
+                                                style="opacity:.55;cursor:default;">
+                                                <i class="ph-bold ph-check"></i> Sudah Diulas
+                                            </button>
+                                        <?php else: ?>
+                                            <a href="./detail_card.php?id=<?= (int) $b['listing_id'] ?>#reviews"
+                                                class="action-button-full secondary">
+                                                <i class="ph-bold ph-star"></i> Tulis Ulasan
+                                            </a>
+                                        <?php endif; ?>
                                     <?php elseif ($b['status'] === 'dibatalkan'): ?>
                                         <a href="../../index.php" class="action-button-full primary">
                                             <i class="ph-bold ph-magnifying-glass"></i> Cari Penginapan Lain
@@ -491,7 +508,7 @@ $harga_per_malam_r = $malam > 0 ? round($subtotal / $malam) : $subtotal;
 
     <script src="../scripts/account.js"></script>
     <script src="../scripts/booking_detail.js"></script>
-    <script src="../../components/navbar.js"></script>
+    <script src="../../components/navbar.js?v=dropdown-20260622"></script>
     <script src="../../popups/auth.js"></script>
 </body>
 

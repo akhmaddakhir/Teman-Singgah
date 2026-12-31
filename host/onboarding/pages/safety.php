@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 ?>
 <!doctype html>
 <html lang="id">
@@ -97,7 +97,7 @@ session_start();
       </div>
       <div class="footer-actions">
         <a href="discount.php" class="back-button">Kembali</a>
-        <button class="next-button" id="btnSelesai">Selesaikan listing</button>
+        <button class="next-button" id="btnSelesai">Lanjut ke preview</button>
       </div>
     </footer>
 
@@ -114,25 +114,7 @@ session_start();
         }
 
         pesan.style.display = 'none';
-        this.disabled = true;
-        this.textContent = 'Menyimpan...';
-
-        fetch('save_listing.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({})
-        })
-        .then(res => res.json())
-        .then(data => {
-          if (data.status === 'ok') {
-            window.location.href = '/teman_singgah/host/dashboard/pages/listing.php';
-          } else {
-            pesan.style.display = 'block';
-            pesan.textContent = 'Gagal menyimpan: ' + data.message;
-            this.disabled = false;
-            this.textContent = 'Selesaikan listing';
-          }
-        });
+        window.location.href = 'listing_preview.php';
       });
     </script>
   </body>

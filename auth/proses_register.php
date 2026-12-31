@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/session.php';
 include "../koneksi.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -11,28 +11,61 @@ $nama     = trim($_POST['nama'] ?? '');
 $email    = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
 $no_hp    = trim($_POST['no_hp'] ?? '');
+$redirect = trim($_POST['redirect'] ?? '');
+
+function safe_redirect_path(string $redirect): string
+{
+    if ($redirect === '') {
+        return '';
+    }
+
+    $parts = parse_url($redirect);
+    if ($parts === false || isset($parts['scheme']) || isset($parts['host'])) {
+        return '';
+    }
+
+    $path = $parts['path'] ?? '';
+    if (!str_starts_with($path, '/teman_singgah/')) {
+        return '';
+    }
+
+    $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+    $fragment = isset($parts['fragment']) ? '#' . $parts['fragment'] : '';
+    return $path . $query . $fragment;
+}
+
+function auth_register_location(string $error, string $redirect): string
+{
+    $location = '/teman_singgah/index.php?auth=daftar&error=' . urlencode($error);
+    if ($redirect !== '') {
+        $location .= '&redirect=' . urlencode($redirect);
+    }
+    return $location;
+}
+
+$safeRedirect = safe_redirect_path($redirect);
 
 // Validasi kosong
 if (empty($nama) || empty($email) || empty($password) || empty($no_hp)) {
-    header("Location: /teman_singgah/index.php?auth=daftar&error=field_kosong");
+    header("Location: " . auth_register_location('field_kosong', $safeRedirect));
     exit;
 }
 
 // Validasi email
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    header("Location: /teman_singgah/index.php?auth=daftar&error=email_invalid");
+    header("Location: " . auth_register_location('email_invalid', $safeRedirect));
     exit;
 }
 
 // Validasi password
 if (strlen($password) < 8) {
-    header("Location: /teman_singgah/index.php?auth=daftar&error=password_pendek");
+    header("Location: " . auth_register_location('password_pendek', $safeRedirect));
     exit;
 }
 
 // Validasi no HP (angka, 8–15 digit)
 if (!preg_match('/^[0-9]{8,15}$/', $no_hp)) {
-    header("Location: /teman_singgah/index.php?auth=daftar&error=hp_invalid");
+    header("Location: " . auth_register_location('hp_invalid', $safeRedirect));
     exit;
 }
 
@@ -43,7 +76,7 @@ mysqli_stmt_execute($cek);
 mysqli_stmt_store_result($cek);
 
 if (mysqli_stmt_num_rows($cek) > 0) {
-    header("Location: /teman_singgah/index.php?auth=daftar&error=email_exists");
+    header("Location: " . auth_register_location('email_exists', $safeRedirect));
     exit;
 }
 mysqli_stmt_close($cek);
@@ -70,9 +103,13 @@ mysqli_stmt_execute($stmt);
 mysqli_query($koneksi, "UNLOCK TABLES");
 
 if (mysqli_stmt_affected_rows($stmt) > 0) {
-    header("Location: /teman_singgah/index.php?auth=login&success=registered");
+    $location = '/teman_singgah/index.php?auth=login&success=registered';
+    if ($safeRedirect !== '') {
+        $location .= '&redirect=' . urlencode($safeRedirect);
+    }
+    header("Location: " . $location);
 } else {
-    header("Location: /teman_singgah/index.php?auth=daftar&error=gagal");
+    header("Location: " . auth_register_location('gagal', $safeRedirect));
 }
 
 mysqli_stmt_close($stmt);

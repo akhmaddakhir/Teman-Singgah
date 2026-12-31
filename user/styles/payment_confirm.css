@@ -651,7 +651,7 @@
 .pay-input-label {
   font-size: 10px;
   font-weight: 700;
-  color: #888;
+  color: var(--color-text-secondary);
   display: block;
   margin-bottom: 5px;
   text-transform: uppercase;

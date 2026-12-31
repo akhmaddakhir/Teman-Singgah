@@ -1,5 +1,8 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
+$savedLat = isset($_SESSION['onboarding']['latitude']) ? (float) $_SESSION['onboarding']['latitude'] : -7.9797;
+$savedLng = isset($_SESSION['onboarding']['longitude']) ? (float) $_SESSION['onboarding']['longitude'] : 112.6304;
+$savedAlamat = $_SESSION['onboarding']['lokasi'] ?? '';
 ?>
 <!doctype html>
 <html lang="id">
@@ -40,10 +43,33 @@ session_start();
       <p>Alamat lengkap Anda hanya akan dibagikan setelah tamu melakukan pemesanan.</p>
     </div>
 
-    <div class="location-search">
-      <i class="ph-fill ph-map-pin"></i>
-      <input type="text" id="alamatInput" placeholder="Masukkan alamat lengkap"
-        value="<?= isset($_SESSION['onboarding']['lokasi']) ? htmlspecialchars($_SESSION['onboarding']['lokasi']) : '' ?>" />
+    <div class="location-panel">
+      <div class="location-search">
+        <i class="ph-fill ph-map-pin"></i>
+        <input type="text" id="alamatInput" placeholder="Masukkan alamat lengkap"
+          value="<?= htmlspecialchars($savedAlamat) ?>" />
+        <button type="button" class="location-search-button" id="btnCariAlamat">
+          <i class="ph-bold ph-magnifying-glass"></i>
+          Cari
+        </button>
+      </div>
+
+      <div class="location-preview" id="locationPreview">
+        <div class="location-preview-icon"><i class="ph-bold ph-crosshair"></i></div>
+        <div class="location-preview-text">
+          <strong id="previewTitle"><?= $savedAlamat ? 'Lokasi tersimpan' : 'Belum ada lokasi yang dikonfirmasi' ?></strong>
+          <span id="previewAddress"><?= $savedAlamat ? htmlspecialchars($savedAlamat) : 'Cari alamat, klik peta, atau geser pin untuk menentukan lokasi properti.' ?></span>
+          <small id="previewCoords">
+            <?= $savedAlamat ? number_format($savedLat, 6, '.', '') . ', ' . number_format($savedLng, 6, '.', '') : 'Koordinat akan tampil setelah pin dipilih.' ?>
+          </small>
+        </div>
+        <button type="button" class="location-detect-button" id="btnLokasiSaya">
+          <i class="ph-bold ph-navigation-arrow"></i>
+          Lokasi saya
+        </button>
+      </div>
+
+      <p class="location-status" id="locationStatus" aria-live="polite"></p>
     </div>
 
     <div class="map-container">
@@ -70,9 +96,9 @@ session_start();
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const savedLat = <?= isset($_SESSION['onboarding']['latitude']) ? $_SESSION['onboarding']['latitude'] : '-7.9797' ?>;
-    const savedLng = <?= isset($_SESSION['onboarding']['longitude']) ? $_SESSION['onboarding']['longitude'] : '112.6304' ?>;
-    const savedAlamat = <?= isset($_SESSION['onboarding']['lokasi']) ? json_encode($_SESSION['onboarding']['lokasi']) : '""' ?>;
+    const savedLat = <?= json_encode($savedLat) ?>;
+    const savedLng = <?= json_encode($savedLng) ?>;
+    const savedAlamat = <?= json_encode($savedAlamat) ?>;
 
     const map = L.map('propertyMap', {
       center: [savedLat, savedLng],
@@ -95,23 +121,118 @@ session_start();
       className: '',
     });
 
-    const marker = L.marker([savedLat, savedLng], { icon }).addTo(map);
+    const marker = L.marker([savedLat, savedLng], { icon, draggable: true }).addTo(map);
 
     const alamatInput = document.getElementById('alamatInput');
+    const statusEl = document.getElementById('locationStatus');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewAddress = document.getElementById('previewAddress');
+    const previewCoords = document.getElementById('previewCoords');
+    const nextButton = document.getElementById('btnSelanjutnya');
     if (savedAlamat) alamatInput.value = savedAlamat;
 
     let currentLat = savedLat;
     let currentLng = savedLng;
+    let hasConfirmedPin = Boolean(savedAlamat);
+    let isResolving = false;
+
+    function setStatus(message, type = '') {
+      statusEl.textContent = message || '';
+      statusEl.className = `location-status ${type}`.trim();
+    }
+
+    function setLoading(on) {
+      isResolving = on;
+      nextButton.disabled = on;
+      nextButton.classList.toggle('disabled', on);
+    }
+
+    function isCoordinateInIndonesia(lat, lng) {
+      return lat >= -11.5 && lat <= 6.5 && lng >= 94 && lng <= 142.5;
+    }
+
+    function updatePreview(address, lat, lng, title = 'Lokasi siap disimpan') {
+      previewTitle.textContent = title;
+      previewAddress.textContent = address || 'Geser pin atau isi alamat agar lokasi lebih jelas.';
+      previewCoords.textContent = `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
+    }
+
+    function applyLocation(lat, lng, address, zoom = 16) {
+      currentLat = Number(lat);
+      currentLng = Number(lng);
+      marker.setLatLng([currentLat, currentLng]);
+      map.setView([currentLat, currentLng], zoom);
+      if (address) alamatInput.value = address;
+      hasConfirmedPin = true;
+      updatePreview(alamatInput.value.trim(), currentLat, currentLng);
+    }
 
     // Reverse geocode helper
     async function reverseGeocode(lat, lng) {
+      if (!isCoordinateInIndonesia(lat, lng)) {
+        hasConfirmedPin = false;
+        setStatus('Pin berada di luar wilayah Indonesia. Pilih lokasi properti di Indonesia.', 'error');
+        updatePreview('', lat, lng, 'Lokasi belum valid');
+        return;
+      }
+
+      setLoading(true);
+      setStatus('Mencari alamat dari titik pin...', 'muted');
       try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&lat=${lat}&lon=${lng}`);
         const data = await res.json();
         if (data && data.display_name) {
           alamatInput.value = data.display_name;
+          hasConfirmedPin = true;
+          updatePreview(data.display_name, lat, lng);
+          setStatus('Alamat ditemukan. Pastikan pin sudah tepat di properti Anda.', 'success');
+        } else {
+          hasConfirmedPin = true;
+          updatePreview(alamatInput.value.trim(), lat, lng);
+          setStatus('Pin sudah dipilih, tapi alamat otomatis tidak ditemukan. Lengkapi alamat secara manual.', 'warning');
         }
-      } catch (err) { }
+      } catch (err) {
+        hasConfirmedPin = true;
+        updatePreview(alamatInput.value.trim(), lat, lng);
+        setStatus('Tidak bisa mengambil alamat otomatis. Lengkapi alamat secara manual.', 'warning');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function searchAddress() {
+      const alamat = alamatInput.value.trim();
+      if (alamat.length < 8) {
+        setStatus('Masukkan alamat yang lebih lengkap, minimal nama jalan/area dan kota.', 'error');
+        return;
+      }
+
+      setLoading(true);
+      setStatus('Mencari titik lokasi dari alamat...', 'muted');
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q=${encodeURIComponent(alamat)}`);
+        const results = await res.json();
+        if (!results.length) {
+          hasConfirmedPin = false;
+          setStatus('Alamat tidak ditemukan. Coba tulis lebih spesifik atau klik langsung di peta.', 'error');
+          return;
+        }
+
+        const lat = parseFloat(results[0].lat);
+        const lng = parseFloat(results[0].lon);
+        if (!isCoordinateInIndonesia(lat, lng)) {
+          hasConfirmedPin = false;
+          setStatus('Hasil pencarian berada di luar Indonesia. Periksa lagi alamatnya.', 'error');
+          return;
+        }
+
+        applyLocation(lat, lng, results[0].display_name || alamat);
+        setStatus('Lokasi ditemukan. Geser pin jika titiknya belum tepat.', 'success');
+      } catch (err) {
+        setStatus('Gagal mencari alamat. Periksa koneksi internet atau klik langsung di peta.', 'error');
+      } finally {
+        setLoading(false);
+      }
     }
 
     // Klik peta → pindah marker + isi alamat (sama persis dengan versi HTML)
@@ -123,6 +244,7 @@ session_start();
         currentLat = e.latlng.lat;
         currentLng = e.latlng.lng;
         marker.setLatLng(e.latlng);
+        updatePreview(alamatInput.value.trim(), currentLat, currentLng, 'Pin dipilih dari peta');
         reverseGeocode(currentLat, currentLng);
       }, 250);
     });
@@ -140,45 +262,73 @@ session_start();
       L.DomEvent.stopPropagation(e); map.zoomOut();
     });
 
-    // Ketik alamat → pindah marker
-    alamatInput.addEventListener('blur', function () {
-      const alamat = this.value;
-      if (!alamat) return;
-      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(alamat)}`)
-        .then(res => res.json())
-        .then(results => {
-          if (results.length > 0) {
-            currentLat = parseFloat(results[0].lat);
-            currentLng = parseFloat(results[0].lon);
-            map.setView([currentLat, currentLng], 16);
-            marker.setLatLng([currentLat, currentLng]);
-          }
-        });
+    // Interaksi alamat dan pin
+    marker.on('dragend', function () {
+      const pos = marker.getLatLng();
+      currentLat = pos.lat;
+      currentLng = pos.lng;
+      updatePreview(alamatInput.value.trim(), currentLat, currentLng, 'Pin digeser');
+      reverseGeocode(currentLat, currentLng);
+    });
+
+    document.getElementById('btnCariAlamat').addEventListener('click', searchAddress);
+
+    alamatInput.addEventListener('input', function () {
+      hasConfirmedPin = false;
+      updatePreview(this.value.trim(), currentLat, currentLng, 'Alamat belum dikonfirmasi');
+      setStatus('Klik Cari atau pilih ulang pin agar alamat dan koordinat cocok.', 'muted');
     });
 
     alamatInput.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
-      const alamat = this.value;
-      if (!alamat) return;
-      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(alamat)}`)
-        .then(res => res.json())
-        .then(results => {
-          if (results.length > 0) {
-            currentLat = parseFloat(results[0].lat);
-            currentLng = parseFloat(results[0].lon);
-            map.setView([currentLat, currentLng], 16);
-            marker.setLatLng([currentLat, currentLng]);
-          }
-        });
+      e.preventDefault();
+      searchAddress();
+    });
+
+    document.getElementById('btnLokasiSaya').addEventListener('click', function () {
+      if (!navigator.geolocation) {
+        setStatus('Browser tidak mendukung deteksi lokasi. Cari alamat atau klik peta secara manual.', 'warning');
+        return;
+      }
+
+      setLoading(true);
+      setStatus('Meminta izin lokasi dari browser...', 'muted');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          applyLocation(pos.coords.latitude, pos.coords.longitude, alamatInput.value.trim(), 16);
+          reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+        },
+        () => {
+          setLoading(false);
+          setStatus('Izin lokasi ditolak atau tidak tersedia. Cari alamat atau klik peta secara manual.', 'warning');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     });
 
     // Simpan & lanjut
     document.getElementById('btnSelanjutnya').addEventListener('click', function () {
       const lokasi = alamatInput.value.trim();
-      if (!lokasi) {
-        alert('Masukkan alamat properti dulu ya!');
+      if (isResolving) return;
+
+      if (lokasi.length < 8) {
+        setStatus('Alamat masih terlalu singkat. Isi minimal nama jalan/area dan kota.', 'error');
+        alamatInput.focus();
         return;
       }
+
+      if (!hasConfirmedPin || !Number.isFinite(currentLat) || !Number.isFinite(currentLng)) {
+        setStatus('Tentukan pin lokasi dulu lewat pencarian alamat, tombol lokasi saya, atau klik peta.', 'error');
+        return;
+      }
+
+      if (!isCoordinateInIndonesia(currentLat, currentLng)) {
+        setStatus('Koordinat berada di luar Indonesia. Periksa lagi titik pin properti.', 'error');
+        return;
+      }
+
+      setLoading(true);
+      setStatus('Menyimpan lokasi...', 'muted');
       fetch('save_location.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -186,7 +336,17 @@ session_start();
       })
         .then(res => res.json())
         .then(data => {
-          if (data.status === 'ok') window.location.href = 'floor_plan.php';
+          if (data.status === 'ok') {
+            window.location.href = 'floor_plan.php';
+            return;
+          }
+
+          setLoading(false);
+          setStatus(data.message || 'Lokasi belum bisa disimpan. Periksa lagi alamat dan pin.', 'error');
+        })
+        .catch(() => {
+          setLoading(false);
+          setStatus('Gagal menyimpan lokasi. Coba lagi beberapa saat.', 'error');
         });
     });
   </script>

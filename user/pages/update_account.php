@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['user_id'])) {
@@ -8,6 +8,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
+
+$stmt_current = mysqli_prepare($koneksi, "SELECT minat FROM users WHERE user_id = ?");
+mysqli_stmt_bind_param($stmt_current, "s", $user_id);
+mysqli_stmt_execute($stmt_current);
+$current_result = mysqli_stmt_get_result($stmt_current);
+$current_user = mysqli_fetch_assoc($current_result) ?: [];
+mysqli_stmt_close($stmt_current);
+
 $nama = trim($_POST['nama'] ?? '');
 $pekerjaan = trim($_POST['pekerjaan'] ?? '');
 $lokasi = trim($_POST['lokasi'] ?? '');
@@ -15,6 +23,7 @@ $bahasa = trim($_POST['bahasa'] ?? '');
 $tentang = trim($_POST['tentang'] ?? '');
 $destinasi_impian = trim($_POST['destinasi_impian'] ?? '');
 $hobi = trim($_POST['hobi'] ?? '');
+$minat = array_key_exists('minat', $_POST) ? trim($_POST['minat'] ?? '') : (string) ($current_user['minat'] ?? '');
 $hewan_peliharaan = trim($_POST['hewan_peliharaan'] ?? '');
 $dekade_lahir = trim($_POST['dekade_lahir'] ?? '');
 $sekolah = trim($_POST['sekolah'] ?? '');
@@ -79,13 +88,13 @@ if ($photo_filename !== null) {
         $koneksi,
         "UPDATE users SET
             nama = ?, pekerjaan = ?, lokasi = ?, bahasa = ?, tentang = ?,
-            destinasi_impian = ?, hobi = ?, hewan_peliharaan = ?,
+            destinasi_impian = ?, hobi = ?, minat = ?, hewan_peliharaan = ?,
             dekade_lahir = ?, sekolah = ?, lagu_favorit = ?, no_hp = ?, photo = ?
          WHERE user_id = ?"
     );
     mysqli_stmt_bind_param(
         $stmt,
-        "ssssssssssssss",
+        "sssssssssssssss",
         $nama,
         $pekerjaan,
         $lokasi,
@@ -93,6 +102,7 @@ if ($photo_filename !== null) {
         $tentang,
         $destinasi_impian,
         $hobi,
+        $minat,
         $hewan_peliharaan,
         $dekade_lahir,
         $sekolah,
@@ -106,13 +116,13 @@ if ($photo_filename !== null) {
         $koneksi,
         "UPDATE users SET
             nama = ?, pekerjaan = ?, lokasi = ?, bahasa = ?, tentang = ?,
-            destinasi_impian = ?, hobi = ?, hewan_peliharaan = ?,
+            destinasi_impian = ?, hobi = ?, minat = ?, hewan_peliharaan = ?,
             dekade_lahir = ?, sekolah = ?, lagu_favorit = ?, no_hp = ?
          WHERE user_id = ?"
     );
     mysqli_stmt_bind_param(
         $stmt,
-        "sssssssssssss",
+        "ssssssssssssss",
         $nama,
         $pekerjaan,
         $lokasi,
@@ -120,6 +130,7 @@ if ($photo_filename !== null) {
         $tentang,
         $destinasi_impian,
         $hobi,
+        $minat,
         $hewan_peliharaan,
         $dekade_lahir,
         $sekolah,

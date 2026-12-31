@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/teman_singgah/auth/guard_host.php';
 
 header('Content-Type: application/json');

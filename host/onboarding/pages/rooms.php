@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 error_log("rooms.php session_id: " . session_id());
 $saved_rooms = isset($_SESSION['onboarding']['rooms']) ? $_SESSION['onboarding']['rooms'] : [];
 ?>

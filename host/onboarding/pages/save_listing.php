@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 require_once '../../../koneksi.php';
 
 header('Content-Type: application/json');
@@ -159,44 +159,48 @@ try {
         }
     }
 
+    // 5. simpan rooms
+    if (!empty($o['rooms'])) {
+        foreach ($o['rooms'] as $urutan => $room) {
+            $stmt = mysqli_prepare($koneksi, "
+                INSERT INTO listing_rooms
+                    (listing_id, nama, deskripsi, ukuran_m2, max_tamu, harga_malam, fasilitas, foto, urutan)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
+            $fasilitas_json = json_encode($room['fasilitas'] ?? []);
+            $ukuran = isset($room['ukuran_m2']) ? (int) $room['ukuran_m2'] : null;
+            $max_tamu = isset($room['max_tamu']) ? (int) $room['max_tamu'] : 1;
+            $harga = (float) $room['harga_malam'];
+            $foto_room = $room['foto'] ?? '';
+            $urutan_int = (int) $urutan;
+            mysqli_stmt_bind_param(
+                $stmt,
+                'issiidssi',
+                $listing_id,
+                $room['nama'],
+                $room['deskripsi'] ?? '',
+                $ukuran,
+                $max_tamu,
+                $harga,
+                $fasilitas_json,
+                $foto_room,
+                $urutan_int
+            );
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_close($stmt);
+        }
+    }
+
+    mysqli_query($koneksi, "UPDATE users SET role = 'Host' WHERE id = $host_id AND role != 'Admin'");
+
     mysqli_commit($koneksi);
     unset($_SESSION['onboarding']);
+    $_SESSION['role'] = 'Host';
+    $_SESSION['host_id'] = $host_id;
 
     echo json_encode(['status' => 'ok', 'listing_id' => $listing_id]);
 
 } catch (Exception $e) {
     mysqli_rollback($koneksi);
     echo json_encode(['status' => 'error', 'message' => 'Terjadi kesalahan, coba lagi']);
-}
-
-// 5. simpan rooms
-if (!empty($o['rooms'])) {
-    foreach ($o['rooms'] as $urutan => $room) {
-        $stmt = mysqli_prepare($koneksi, "
-            INSERT INTO listing_rooms
-                (listing_id, nama, deskripsi, ukuran_m2, max_tamu, harga_malam, fasilitas, foto, urutan)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ");
-        $fasilitas_json = json_encode($room['fasilitas'] ?? []);
-        $ukuran = isset($room['ukuran_m2']) ? (int) $room['ukuran_m2'] : null;
-        $max_tamu = isset($room['max_tamu']) ? (int) $room['max_tamu'] : 1;
-        $harga = (float) $room['harga_malam'];
-        $foto_room = $room['foto'] ?? '';
-        $urutan_int = (int) $urutan;
-        mysqli_stmt_bind_param(
-            $stmt,
-            'isssiidsi',
-            $listing_id,
-            $room['nama'],
-            $room['deskripsi'] ?? '',
-            $ukuran,
-            $max_tamu,
-            $harga,
-            $fasilitas_json,
-            $foto_room,
-            $urutan_int
-        );
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-    }
 }

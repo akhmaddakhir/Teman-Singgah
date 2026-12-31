@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
 
 if (!isset($_SESSION['user_id'])) {
@@ -645,7 +645,7 @@ $id_rsv = '#RSV-' . date('Y', strtotime($booking['dibuat_pada'])) . '-' . str_pa
   </footer>
 
   <script src="../scripts/account.js"></script>
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../popups/auth.js"></script>
 </body>
 

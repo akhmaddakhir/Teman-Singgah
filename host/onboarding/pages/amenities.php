@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 
 $fasilitas_list = [
     'wifi'         => ['label' => 'Wi-Fi',                  'icon' => 'ph-wifi-high'],

@@ -8,6 +8,8 @@
     <button
       class="icon-button profile"
       aria-label="Profile"
+      data-user-role="<?= htmlspecialchars($userRole ?? $_SESSION['role'] ?? 'User', ENT_QUOTES, 'UTF-8') ?>"
+      data-has-host-listing="<?= !empty($userHasHostListing) ? 'true' : 'false' ?>"
       <?= $userPhoto ? 'style="padding:0;overflow:hidden;"' : '' ?>
     >
       <?php if ($userPhoto): ?>

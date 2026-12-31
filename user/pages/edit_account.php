@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
 
 if (!isset($_SESSION['user_id'])) {
@@ -14,15 +14,164 @@ $result = mysqli_stmt_get_result($stmt);
 $user = mysqli_fetch_assoc($result);
 mysqli_stmt_close($stmt);
 
+if (!$user) {
+  session_destroy();
+  header("Location: /teman_singgah/index.php?auth=login");
+  exit;
+}
+
+function e($value): string
+{
+  return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function has_profile_value($value): bool
+{
+  return trim((string) $value) !== '';
+}
+
 $inisial = strtoupper(mb_substr($user['nama'], 0, 1));
-$abs_path = $_SERVER['DOCUMENT_ROOT'] . '/teman_singgah/assets/uploads/photos/' . $user['photo'];
+$abs_path = $_SERVER['DOCUMENT_ROOT'] . '/teman_singgah/assets/uploads/photos/' . ($user['photo'] ?? '');
 $photo_url = '';
 if (!empty($user['photo']) && file_exists($abs_path)) {
-  $photo_url = '/teman_singgah/assets/uploads/photos/' . htmlspecialchars($user['photo']);
+  $photo_url = '/teman_singgah/assets/uploads/photos/' . e($user['photo']);
 }
-// Tangkap pesan sukses/error dari redirect
+
 $success = $_GET['success'] ?? '';
 $error = $_GET['error'] ?? '';
+
+$fields = [
+  'nama' => [
+    'label' => 'Nama lengkap',
+    'title' => 'Siapa nama lengkapmu?',
+    'desc' => 'Nama ini akan tampil di profil dan membantu orang lain mengenalmu.',
+    'icon' => 'ph-user',
+    'placeholder' => 'Nama kamu',
+    'type' => 'text',
+    'max' => 80,
+    'required' => true,
+  ],
+  'pekerjaan' => [
+    'label' => 'Pekerjaan saya',
+    'title' => 'Apa pekerjaanmu?',
+    'desc' => 'Bagikan pekerjaan, bidang, atau aktivitas utama yang ingin kamu tampilkan.',
+    'icon' => 'ph-briefcase',
+    'placeholder' => 'Contoh: Software Engineer',
+    'type' => 'text',
+    'max' => 80,
+  ],
+  'destinasi_impian' => [
+    'label' => 'Destinasi impian saya',
+    'title' => 'Ke mana kamu ingin pergi?',
+    'desc' => 'Tuliskan destinasi yang ingin kamu kunjungi suatu hari nanti.',
+    'icon' => 'ph-globe-hemisphere-east',
+    'placeholder' => 'Contoh: Bali, Raja Ampat',
+    'type' => 'text',
+    'max' => 90,
+  ],
+  'hobi' => [
+    'label' => 'Saya melakukan banyak waktu untuk',
+    'title' => 'Kamu banyak menghabiskan waktu untuk apa?',
+    'desc' => 'Tulis aktivitas atau kebiasaan yang paling sering kamu lakukan.',
+    'icon' => 'ph-clock',
+    'placeholder' => 'Contoh: Membaca, memasak, atau jalan sore',
+    'type' => 'text',
+    'max' => 100,
+  ],
+  'hewan_peliharaan' => [
+    'label' => 'Hewan peliharaan',
+    'title' => 'Punya hewan peliharaan?',
+    'desc' => 'Bagikan teman berbulu, bersisik, atau peliharaan lain yang kamu punya.',
+    'icon' => 'ph-paw-print',
+    'placeholder' => 'Contoh: Kucing bernama Milo',
+    'type' => 'text',
+    'max' => 80,
+  ],
+  'dekade_lahir' => [
+    'label' => 'Dekade kelahiran saya',
+    'title' => 'Kamu lahir di dekade apa?',
+    'desc' => 'Cukup tuliskan dekadenya, tidak perlu tanggal lahir lengkap.',
+    'icon' => 'ph-balloon',
+    'placeholder' => 'Contoh: 2000-an',
+    'type' => 'text',
+    'max' => 30,
+  ],
+  'sekolah' => [
+    'label' => 'Tempat saya bersekolah',
+    'title' => 'Di mana kamu bersekolah?',
+    'desc' => 'Bagikan sekolah, kampus, atau tempat kamu belajar.',
+    'icon' => 'ph-graduation-cap',
+    'placeholder' => 'Contoh: Universitas Indonesia',
+    'type' => 'text',
+    'max' => 90,
+  ],
+  'bahasa' => [
+    'label' => 'Bahasa yang saya gunakan',
+    'title' => 'Bahasa apa yang kamu gunakan?',
+    'desc' => 'Tambahkan bahasa yang bisa kamu gunakan untuk berkomunikasi.',
+    'icon' => 'ph-translate',
+    'placeholder' => 'Contoh: Indonesia, English',
+    'type' => 'text',
+    'max' => 90,
+  ],
+  'lagu_favorit' => [
+    'label' => 'Lagu favorit saya',
+    'title' => 'Apa lagu favoritmu?',
+    'desc' => 'Bagikan lagu yang paling sering kamu putar.',
+    'icon' => 'ph-music-note',
+    'placeholder' => 'Contoh: Sepasang Mata Bola',
+    'type' => 'text',
+    'max' => 100,
+  ],
+  'lokasi' => [
+    'label' => 'Tempat tinggal saya',
+    'title' => 'Di mana kamu tinggal?',
+    'desc' => 'Tuliskan kota atau daerah tempat tinggalmu.',
+    'icon' => 'ph-house',
+    'placeholder' => 'Contoh: Jakarta, Indonesia',
+    'type' => 'text',
+    'max' => 90,
+  ],
+  'no_hp' => [
+    'label' => 'Nomor telepon',
+    'title' => 'Berapa nomor teleponmu?',
+    'desc' => 'Nomor ini membantu verifikasi dan komunikasi akun.',
+    'icon' => 'ph-phone',
+    'placeholder' => 'Contoh: 081234567890',
+    'type' => 'tel',
+    'max' => 24,
+  ],
+  'tentang' => [
+    'label' => 'Tulis sesuatu yang seru dan menarik',
+    'title' => 'Apa fakta menarik tentangmu?',
+    'desc' => 'Bagikan sesuatu yang unik atau tidak terduga tentangmu.',
+    'icon' => 'ph-pencil-line',
+    'placeholder' => 'Fakta menarik saya...',
+    'type' => 'textarea',
+    'max' => 160,
+  ],
+];
+
+$interestOptions = [
+  ['Food scenes', 'ph-bowl-food'],
+  ['Outdoors', 'ph-mountains'],
+  ['Live music', 'ph-music-notes'],
+  ['Shopping', 'ph-shopping-bag'],
+  ['Reading', 'ph-book-open'],
+  ['Photography', 'ph-camera'],
+  ['Swimming', 'ph-swimming-pool'],
+  ['Coffee', 'ph-coffee'],
+  ['History', 'ph-globe-stand'],
+  ['Movies', 'ph-film-slate'],
+  ['Museums', 'ph-bank'],
+  ['Cooking', 'ph-fork-knife'],
+  ['Animals', 'ph-paw-print'],
+  ['Walking', 'ph-person-simple-walk'],
+  ['Architecture', 'ph-buildings'],
+  ['Live sports', 'ph-soccer-ball'],
+];
+
+$selectedInterests = array_values(array_filter(array_map('trim', explode(',', (string) ($user['minat'] ?? '')))));
 ?>
 <!doctype html>
 <html lang="id">
@@ -35,223 +184,24 @@ $error = $_GET['error'] ?? '';
   <link rel="stylesheet" href="../../components/root.css" />
   <link rel="stylesheet" href="../../components/navbar.css" />
   <link rel="stylesheet" href="../../popups/auth.css" />
-  <link rel="stylesheet" href="../styles/account.css" />
+  <link rel="stylesheet" href="../styles/edit_account.css?v=profile-values-20260623" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
   <script type="module" src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" />
-  <style>
-    /* ── Avatar preview ── */
-    .edit-avatar-container {
-      display: flex;
-      justify-content: center;
-      padding: 2.5rem 0 1rem;
-    }
-
-    .edit-avatar {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .avatar-large.edit {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
-      font-weight: 700;
-      background: var(--color-primary, #7c3a2d);
-      color: #fff;
-      overflow: hidden;
-      position: relative;
-      border: 4px solid #fff;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-    }
-
-    .avatar-large.edit img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-
-    .avatar-photo-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      padding: 8px 18px;
-      border-radius: 20px;
-      font-size: 0.875rem;
-      font-weight: 500;
-      background: #f5f0ef;
-      color: #7c3a2d;
-      border: 1.5px solid #e8d5d0;
-      transition: background 0.2s;
-    }
-
-    .avatar-photo-button:hover {
-      background: #ecdbd8;
-    }
-
-    /* ── Toast notifikasi ── */
-    .toast {
-      position: fixed;
-      bottom: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1a1a2e;
-      color: #fff;
-      padding: 14px 26px;
-      border-radius: 99px;
-      font-size: 0.875rem;
-      z-index: 9999;
-      opacity: 0;
-      transition: opacity 0.3s;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-
-    .toast.error {
-      background: #c0392b;
-    }
-
-    /* ── Input fields ── */
-    .edit-input {
-      width: 100%;
-      padding: 20px 0;
-      border: none;
-      border-bottom: 1.5px solid #e0e0e0;
-      font-size: 0.95rem;
-      font-family: inherit;
-      background: transparent;
-      outline: none;
-      color: inherit;
-      transition: border-color 0.2s;
-      box-sizing: border-box;
-    }
-
-    .edit-input:focus {
-      border-bottom-color: #7c3a2d;
-    }
-
-    .edit-input::placeholder {
-      color: #aaa;
-    }
-
-    .profile-field-content.input {
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
-
-    textarea.edit-input {
-      resize: vertical;
-      min-height: 90px;
-    }
-
-    /* ── Section layout ── */
-    .edit-section {
-      margin-bottom: 2rem;
-    }
-
-    .edit-section-header {
-      margin-bottom: 1.5rem;
-    }
-
-    .edit-section-title {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin-bottom: 0.4rem;
-    }
-
-    .edit-section-desc {
-      font-size: 0.875rem;
-      color: #888;
-      line-height: 1.5;
-    }
-
-    .profile-field-label.edit {
-      font-size: 0.78rem;
-      color: #333;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 0.5rem;
-    }
-
-    .profile-fields-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem 2rem;
-    }
-
-    @media (max-width: 700px) {
-      .profile-fields-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* ── Account content edit mode ── */
-    .account-content.edit {
-      padding: 0 2rem 2rem;
-    }
-
-    /* ── Edit footer ── */
-    .edit-footer {
-      position: sticky;
-      bottom: 0;
-      background: #fff;
-      border-top: 1px solid #f0eae8;
-      padding: 1rem 2rem;
-      z-index: 10;
-    }
-
-    .footer-actions {
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .submit-button {
-      padding: 12px 36px;
-      background: #7c3a2d;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    .submit-button:hover {
-      background: #6b3025;
-    }
-
-    .submit-button:active {
-      transform: scale(0.98);
-    }
-  </style>
 </head>
 
 <body>
-  <!-- Toast -->
   <?php if ($success === 'saved'): ?>
     <div class="toast show" id="toast">Profil berhasil disimpan!</div>
   <?php elseif ($error): ?>
     <div class="toast show error" id="toast">
       <?php
       $err_msg = [
+        'nama_kosong' => 'Nama lengkap wajib diisi.',
         'foto_tipe' => 'Format foto tidak didukung. Gunakan JPG, PNG, atau WebP.',
         'foto_ukuran' => 'Ukuran foto maksimal 2MB.',
         'foto_gagal' => 'Gagal mengupload foto.',
@@ -287,7 +237,7 @@ $error = $_GET['error'] ?? '';
                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
             </button>
           <?php else: ?>
-            <button class="icon-button profile" aria-label="Profile"><?= $inisial ?></button>
+            <button class="icon-button profile" aria-label="Profile"><?= e($inisial) ?></button>
           <?php endif; ?>
           <button class="icon-button hamburger" aria-label="Hamburger"><i class="ph-bold ph-list"></i></button>
         </div>
@@ -300,211 +250,164 @@ $error = $_GET['error'] ?? '';
 
   <main class="main-content">
     <section class="account-section">
-      <!-- Form pakai enctype multipart untuk upload foto -->
-      <form method="POST" action="./update_account.php" enctype="multipart/form-data">
-        <div class="account-container">
+      <form method="POST" action="./update_account.php" enctype="multipart/form-data" id="accountEditForm">
+        <?php foreach ($fields as $name => $field): ?>
+          <input type="hidden" name="<?= e($name) ?>" id="field_<?= e($name) ?>" value="<?= e($user[$name] ?? '') ?>" />
+        <?php endforeach; ?>
+        <input type="hidden" name="minat" id="field_minat" value="<?= e($user['minat'] ?? '') ?>" />
 
-          <!-- Avatar -->
+        <div class="account-container">
           <div class="edit-avatar-container">
             <div class="edit-avatar">
               <div class="avatar-large edit" id="avatarPreview">
                 <?php if ($photo_url): ?>
                   <img src="<?= $photo_url ?>" alt="Foto Profil" id="avatarImg" />
                 <?php else: ?>
-                  <span id="avatarInitial"><?= $inisial ?></span>
+                  <span id="avatarInitial"><?= e($inisial) ?></span>
                 <?php endif; ?>
               </div>
-              <label class="avatar-photo-button" for="photoInput">
+              <button type="button" class="avatar-photo-button" data-photo-trigger>
                 <i class="ph-bold ph-camera"></i>
                 <?= $photo_url ? 'Ganti' : 'Tambah' ?>
-              </label>
-              <!-- Input file tersembunyi -->
-              <input type="file" id="photoInput" name="photo" accept="image/jpeg,image/png,image/webp"
-                style="display:none;" />
+              </button>
+              <input type="file" id="photoInput" name="photo" accept="image/jpeg,image/png,image/webp" hidden />
             </div>
           </div>
 
           <div class="account-content edit">
-
-            <!-- Profil Saya -->
             <div class="edit-section">
               <div class="edit-section-header">
                 <h2 class="edit-section-title">Profil Saya</h2>
                 <p class="edit-section-desc">Host dan tamu dapat melihat profilmu dan ini membantu membangun kepercayaan
                   di komunitas Teman Singgah.</p>
               </div>
-
               <div class="profile-fields-grid">
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-user"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Nama lengkap</span>
-                    <input class="edit-input" type="text" name="nama" value="<?= htmlspecialchars($user['nama']) ?>"
-                      placeholder="Nama kamu" required />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-briefcase"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Pekerjaan saya</span>
-                    <input class="edit-input" type="text" name="pekerjaan"
-                      value="<?= htmlspecialchars($user['pekerjaan'] ?? '') ?>"
-                      placeholder="Contoh: Software Engineer" />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-house"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Tempat tinggal saya</span>
-                    <input class="edit-input" type="text" name="lokasi"
-                      value="<?= htmlspecialchars($user['lokasi'] ?? '') ?>" placeholder="Contoh: Jakarta, Indonesia" />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-translate"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Bahasa yang saya gunakan</span>
-                    <input class="edit-input" type="text" name="bahasa"
-                      value="<?= htmlspecialchars($user['bahasa'] ?? '') ?>" placeholder="Contoh: Indonesia, English" />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-globe-hemisphere-east"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Destinasi impian saya</span>
-                    <input class="edit-input" type="text" name="destinasi_impian"
-                      value="<?= htmlspecialchars($user['destinasi_impian'] ?? '') ?>"
-                      placeholder="Contoh: Bali, Raja Ampat" />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-clock"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Saya menghabiskan waktu untuk</span>
-                    <input class="edit-input" type="text" name="hobi"
-                      value="<?= htmlspecialchars($user['hobi'] ?? '') ?>"
-                      placeholder="Contoh: Membaca, Memasak, Hiking" />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-paw-print"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Hewan peliharaan</span>
-                    <input class="edit-input" type="text" name="hewan_peliharaan"
-                      value="<?= htmlspecialchars($user['hewan_peliharaan'] ?? '') ?>"
-                      placeholder="Contoh: Kucing, Anjing" />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-balloon"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Dekade kelahiran saya</span>
-                    <input class="edit-input" type="text" name="dekade_lahir"
-                      value="<?= htmlspecialchars($user['dekade_lahir'] ?? '') ?>" placeholder="Contoh: 2000-an" />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-graduation-cap"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Tempat saya bersekolah</span>
-                    <input class="edit-input" type="text" name="sekolah"
-                      value="<?= htmlspecialchars($user['sekolah'] ?? '') ?>"
-                      placeholder="Contoh: Universitas Indonesia" />
-                  </div>
-                </div>
-
-                <div class="profile-field-item">
-                  <div class="profile-field-icon"><i class="ph-bold ph-music-note"></i></div>
-                  <div class="profile-field-content input">
-                    <span class="profile-field-label edit">Lagu favorit saya</span>
-                    <input class="edit-input" type="text" name="lagu_favorit"
-                      value="<?= htmlspecialchars($user['lagu_favorit'] ?? '') ?>"
-                      placeholder="Contoh: Apa yang ingin kamu ceritakan" />
-                  </div>
-                </div>
-
+                <?php foreach (['pekerjaan', 'destinasi_impian', 'hobi', 'hewan_peliharaan', 'dekade_lahir', 'sekolah', 'bahasa', 'lagu_favorit', 'lokasi'] as $name): ?>
+                  <?php $field = $fields[$name]; ?>
+                  <button
+                    type="button"
+                    class="profile-field-item <?= has_profile_value($user[$name] ?? '') ? 'has-value' : 'is-empty' ?>"
+                    data-open-field="<?= e($name) ?>"
+                    data-label="<?= e($field['label']) ?>"
+                    data-title="<?= e($field['title']) ?>"
+                    data-desc="<?= e($field['desc']) ?>"
+                    data-placeholder="<?= e($field['placeholder']) ?>"
+                    data-type="<?= e($field['type']) ?>"
+                    data-max="<?= e($field['max']) ?>"
+                    data-required="<?= !empty($field['required']) ? 'true' : 'false' ?>">
+                    <div class="profile-field-icon"><i class="ph-bold <?= e($field['icon']) ?>"></i></div>
+                    <div class="profile-field-content">
+                      <span class="profile-field-text">
+                        <span class="profile-field-label edit"><?= e($field['label']) ?><?= has_profile_value($user[$name] ?? '') ? ':' : '' ?></span>
+                        <span class="profile-field-value" id="value_<?= e($name) ?>"><?= e($user[$name] ?? '') ?></span>
+                      </span>
+                      <i class="ph-bold ph-caret-right"></i>
+                    </div>
+                  </button>
+                <?php endforeach; ?>
               </div>
             </div>
 
             <div class="section-divider"></div>
 
-            <!-- Tentang Saya -->
+            <div class="edit-section">
+              <div class="edit-section-header">
+                <h2 class="edit-section-title">Minat Saya</h2>
+                <p class="edit-section-desc">Temukan kesamaan dengan tamu dan host lain dengan menambahkan minatmu ke profil.</p>
+              </div>
+              <div class="interests-chips-row" id="interestsPreview">
+                <?php if (!empty($selectedInterests)): ?>
+                  <?php foreach (array_slice($selectedInterests, 0, 5) as $interest): ?>
+                    <span><?= e($interest) ?></span>
+                  <?php endforeach; ?>
+                <?php else: ?>
+                  <button type="button" class="interest-chip-button" data-open-interests><span>+</span></button>
+                  <button type="button" class="interest-chip-button" data-open-interests><span>+</span></button>
+                  <button type="button" class="interest-chip-button" data-open-interests><span>+</span></button>
+                <?php endif; ?>
+              </div>
+              <button type="button" class="interests-add-button" data-open-interests>Tambah minat</button>
+            </div>
+
+            <div class="section-divider"></div>
+
             <div class="edit-section">
               <div class="edit-section-header">
                 <h2 class="edit-section-title">Tentang Saya</h2>
               </div>
-              <div class="profile-field-item">
-                <div class="profile-field-icon"><i class="ph-bold ph-pencil-line"></i></div>
-                <div class="profile-field-content input" style="width:100%;">
-                  <span class="profile-field-label edit">Tulis sesuatu yang seru dan menarik</span>
-                  <textarea class="edit-input" name="tentang" rows="3"
-                    placeholder="Ceritakan sedikit tentang dirimu..."><?= htmlspecialchars($user['tentang'] ?? '') ?></textarea>
+              <?php $field = $fields['tentang']; ?>
+              <button
+                type="button"
+                class="info-card edit-info-card"
+                data-open-field="tentang"
+                data-label="<?= e($field['label']) ?>"
+                data-title="<?= e($field['title']) ?>"
+                data-desc="<?= e($field['desc']) ?>"
+                data-placeholder="<?= e($field['placeholder']) ?>"
+                data-type="<?= e($field['type']) ?>"
+                data-max="<?= e($field['max']) ?>">
+                <div class="info-content">
+                  <span class="info-label edit"><?= e($field['label']) ?></span>
+                  <span class="info-value edit" id="value_tentang"><?= e($user['tentang'] ?? '') ?: 'Tambahkan fakta menarik tentangmu' ?></span>
                 </div>
-              </div>
+                <i class="ph-bold ph-caret-right"></i>
+              </button>
             </div>
-
-            <div class="section-divider"></div>
-
           </div>
         </div>
-
-        <footer class="edit-footer">
-          <div class="footer-actions">
-            <div class="empty-div"></div>
-            <button type="submit" class="submit-button">Selesai</button>
-          </div>
-        </footer>
-
       </form>
     </section>
   </main>
 
+  <footer class="edit-footer">
+    <div class="footer-actions">
+      <div class="empty-div"></div>
+      <a href="./account.php" class="submit-button">Selesai</a>
+    </div>
+  </footer>
+
+  <div class="edit-modal-overlay" id="fieldModal" aria-hidden="true">
+    <div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="fieldModalTitle">
+      <button type="button" class="modal-close" data-close-modal aria-label="Tutup"><i class="ph-bold ph-x"></i></button>
+      <div class="modal-body">
+        <h2 id="fieldModalTitle"></h2>
+        <p id="fieldModalDesc"></p>
+        <div id="fieldInputSlot"></div>
+        <div class="character-count" id="fieldCharacterCount"></div>
+      </div>
+      <div class="modal-footer">
+        <span></span>
+        <button type="button" class="modal-save-button" id="fieldModalSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="edit-modal-overlay" id="interestsModal" aria-hidden="true">
+    <div class="edit-modal interests-modal" role="dialog" aria-modal="true" aria-labelledby="interestsModalTitle">
+      <button type="button" class="modal-close" data-close-interests aria-label="Tutup"><i class="ph-bold ph-x"></i></button>
+      <div class="modal-body">
+        <h2 id="interestsModalTitle">What are you into?</h2>
+        <p>Pick some interests you enjoy that you want to show on your profile.</p>
+        <div class="interest-picker-grid">
+          <?php foreach ($interestOptions as [$label, $icon]): ?>
+            <button type="button" class="interest-pill <?= in_array($label, $selectedInterests, true) ? 'selected' : '' ?>" data-interest="<?= e($label) ?>">
+              <i class="ph-bold <?= e($icon) ?>"></i>
+              <?= e($label) ?>
+            </button>
+          <?php endforeach; ?>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <strong id="interestCounter"><?= count($selectedInterests) ?>/20 selected</strong>
+        <button type="button" class="modal-save-button" id="interestsSave">Save</button>
+      </div>
+    </div>
+  </div>
+
   <script src="../../user/scripts/account.js"></script>
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../popups/auth.js"></script>
-  <script>
-    // Preview foto sebelum upload
-    const photoInput = document.getElementById('photoInput');
-    const avatarPreview = document.getElementById('avatarPreview');
-
-    photoInput.addEventListener('change', function () {
-      const file = this.files[0];
-      if (!file) return;
-
-      // Validasi tipe di client-side
-      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
-      if (!allowed.includes(file.type)) {
-        alert('Format tidak didukung. Gunakan JPG, PNG, atau WebP.');
-        return;
-      }
-      // Validasi ukuran (2MB)
-      if (file.size > 2 * 1024 * 1024) {
-        alert('Ukuran foto maksimal 2MB.');
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        avatarPreview.innerHTML = `<img src="${e.target.result}" alt="Preview" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Auto-hide toast
-    const toast = document.getElementById('toast');
-    if (toast) {
-      setTimeout(() => { toast.style.opacity = '0'; }, 3500);
-    }
-  </script>
+  <script src="../scripts/edit_account.js?v=profile-values-20260623"></script>
 </body>
 
 </html>

@@ -36,6 +36,81 @@ document.addEventListener("DOMContentLoaded", () => {
   const hostDropdown = document.getElementById("hostProfileDropdown");
 
   if (hostTrigger && hostDropdown) {
+    async function loadHostLanguagePopup() {
+      if (document.getElementById("languageOverlay")) {
+        bindHostLanguagePopupEvents();
+        return;
+      }
+
+      try {
+        const res = await fetch("/teman_singgah/popups/screen/language.html");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const overlay = doc.querySelector("#languageOverlay");
+        const container = document.getElementById("languagePopup");
+        if (overlay && container) {
+          container.appendChild(overlay);
+          bindHostLanguagePopupEvents();
+        }
+      } catch (err) {
+        console.error("[navbar] Error loading host language popup:", err);
+      }
+    }
+
+    function bindHostLanguagePopupEvents() {
+      const langOverlay = document.getElementById("languageOverlay");
+      if (!langOverlay || langOverlay.dataset.hostBound === "true") return;
+      langOverlay.dataset.hostBound = "true";
+
+      const closeLanguagePopup = () => {
+        langOverlay.classList.remove("open");
+        document.body.style.overflow = "";
+      };
+
+      langOverlay.querySelector(".close-button")?.addEventListener("click", closeLanguagePopup);
+      langOverlay.addEventListener("click", (e) => {
+        if (e.target === langOverlay) closeLanguagePopup();
+      });
+
+      const tabItems = langOverlay.querySelectorAll(".tab-item");
+      const tabIndicator = langOverlay.querySelector(".tab-indicator");
+      const tabContents = langOverlay.querySelectorAll(".tab-content");
+
+      function moveTabIndicator(tab) {
+        if (!tabIndicator) return;
+        tabIndicator.style.left = `${tab.offsetLeft}px`;
+        tabIndicator.style.width = `${tab.offsetWidth}px`;
+      }
+
+      tabItems.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabItems.forEach((t) => t.classList.remove("active"));
+          tabContents.forEach((c) => c.classList.remove("active"));
+          tab.classList.add("active");
+          moveTabIndicator(tab);
+          const target = langOverlay.querySelector(tab.dataset.target);
+          if (target) target.classList.add("active");
+        });
+      });
+
+      langOverlay._moveTabIndicator = moveTabIndicator;
+    }
+
+    function openHostLanguagePopup() {
+      hostDropdown.classList.remove("open");
+      const langOverlay = document.getElementById("languageOverlay");
+      if (!langOverlay) return;
+      langOverlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+      requestAnimationFrame(() => {
+        const activeTab = langOverlay.querySelector(".tab-item.active");
+        if (activeTab && langOverlay._moveTabIndicator) {
+          langOverlay._moveTabIndicator(activeTab);
+        }
+      });
+    }
+
     hostTrigger.addEventListener("click", (e) => {
       e.stopPropagation();
       const isOpen = hostDropdown.classList.contains("open");
@@ -53,6 +128,14 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("click", () => hostDropdown.classList.remove("open"));
     window.addEventListener("resize", () => hostDropdown.classList.remove("open"));
     hostDropdown.addEventListener("click", (e) => e.stopPropagation());
+    hostDropdown.querySelectorAll("[data-action='language']").forEach((el) => {
+      el.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await loadHostLanguagePopup();
+        openHostLanguagePopup();
+      });
+    });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") hostDropdown.classList.remove("open");
@@ -66,8 +149,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const profileBtn = document.querySelector(".icon-button.profile");
   const hamburgerBtn = document.querySelector(".icon-button.hamburger");
   const dropdown = document.getElementById("hamburgerDropdown");
+  const hostSwitchLink = Array.from(document.querySelectorAll(".nav-right > a"))
+    .find((link) => link.querySelector(".ghost-button"));
 
-  let isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+  const profileHasServerIdentity = Boolean(
+    profileBtn &&
+    !profileBtn.classList.contains("hidden") &&
+    (profileBtn.querySelector("img") || profileBtn.textContent.trim())
+  );
+  let isLoggedIn = localStorage.getItem("isLoggedIn") === "true" || profileHasServerIdentity;
+  if (profileHasServerIdentity) {
+    localStorage.setItem("isLoggedIn", "true");
+  }
+  const serverUserRole = (profileBtn?.dataset.userRole || "").trim();
+  if (serverUserRole) {
+    localStorage.setItem("userRole", serverUserRole);
+  }
+  const serverHasHostListing = profileBtn?.dataset.hasHostListing || "";
+  if (serverHasHostListing) {
+    localStorage.setItem("hasHostListing", serverHasHostListing);
+  }
   let isLoaded = false;
   let intentToBeHost = false;
 
@@ -85,6 +186,31 @@ document.addEventListener("DOMContentLoaded", () => {
     return "loggedin";
   }
 
+  function getCurrentRole() {
+    return (profileBtn?.dataset.userRole || localStorage.getItem("userRole") || "").toLowerCase();
+  }
+
+  function hasHostListing() {
+    return (profileBtn?.dataset.hasHostListing || localStorage.getItem("hasHostListing") || "") === "true";
+  }
+
+  function applyHostCta() {
+    if (!hostSwitchLink) return;
+    const button = hostSwitchLink.querySelector(".ghost-button");
+    if (!button) return;
+
+    if (getCurrentRole() === "host" || hasHostListing()) {
+      hostSwitchLink.href = `${BASE}host/dashboard/pages/reservations.php`;
+      hostSwitchLink.removeAttribute("data-requires-auth");
+      button.textContent = "Ganti ke host";
+      return;
+    }
+
+    hostSwitchLink.href = `${BASE}host/onboarding/pages/save_exit.php`;
+    hostSwitchLink.setAttribute("data-requires-auth", "true");
+    button.textContent = "Daftar menjadi Host";
+  }
+
   function applyAuthState() {
     if (isLoggedIn) {
       profileBtn?.classList.remove("hidden");
@@ -96,6 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   applyAuthState();
+  applyHostCta();
 
   const profileBtnHasImg = profileBtn?.querySelector("img");
   if (!profileBtnHasImg && profileBtn) {
@@ -110,10 +237,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  window.onLoginSuccess = function (userInitialVal = "A", userPhotoVal = "") {
+  window.onLoginSuccess = function (userInitialVal = "A", userPhotoVal = "", userRoleVal = "User") {
     isLoggedIn = true;
     localStorage.setItem("isLoggedIn", "true");
     localStorage.setItem("userInitial", userInitialVal);
+    localStorage.setItem("userRole", userRoleVal);
     if (userPhotoVal) localStorage.setItem("userPhoto", userPhotoVal);
     if (profileBtn) {
       if (userPhotoVal) {
@@ -126,6 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.closeAuthPopup();
     applyAuthState();
+    applyHostCta();
     isLoaded = false;
     if (dropdown) dropdown.innerHTML = "";
     loadDropdown();
@@ -133,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (intentToBeHost) {
       intentToBeHost = false;
       setTimeout(() => {
-        window.location.href = `${BASE}host/onboarding/pages/about_place.html`;
+        window.location.href = `${BASE}host/onboarding/pages/save_exit.php`;
       }, 500);
     }
   };
@@ -143,6 +272,8 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.removeItem("userInitial");
     localStorage.removeItem("userName");
     localStorage.removeItem("userPhoto");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("hasHostListing");
     window.location.href = "/teman_singgah/auth/proses_logout.php";
   }
 
@@ -159,7 +290,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const res = await fetch(`${BASE}popups/screen/hamburger.html`);
+      const res = await fetch(`${BASE}popups/screen/hamburger.html?v=host-cta-20260621`, {
+        cache: "no-store",
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const html = await res.text();
       const doc = new DOMParser().parseFromString(html, "text/html");

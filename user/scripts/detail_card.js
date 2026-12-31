@@ -17,7 +17,7 @@ window.addEventListener("load", () => {
   });
 
   L.tileLayer(
-    "https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=3oMXGVNGfEkuJhW22e8d",
+    "https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=gd3SfbfVfFOQcFBYEJzo",
     {
       attribution: "© MapTiler © OpenStreetMap contributors",
       tileSize: 512,
@@ -115,8 +115,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function positionDropdown(dropdown, triggerEl) {
     const rect = triggerEl.getBoundingClientRect();
+    const dropdownWidth = dropdown.offsetWidth || dropdown.getBoundingClientRect().width || 0;
+    const viewportPadding = 16;
+    const maxLeft = Math.max(viewportPadding, window.innerWidth - dropdownWidth - viewportPadding);
     dropdown.style.top = `${rect.bottom + 8}px`;
-    dropdown.style.left = `${rect.left}px`;
+    dropdown.style.left = `${Math.min(Math.max(rect.left, viewportPadding), maxLeft)}px`;
     dropdown.style.right = "auto";
   }
 
@@ -414,9 +417,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let guestLoaded = false;
   let calendarOpenedByClick = false;
+  let calendarOpenedByFocus = false;
+  let guestOpenedByFocus = false;
+
+  checkinInput?.addEventListener("pointerdown", () => { calendarOpenedByClick = true; });
+  checkoutInput?.addEventListener("pointerdown", () => { calendarOpenedByClick = true; });
 
   checkinInput?.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (calendarOpenedByFocus) {
+      calendarOpenedByFocus = false;
+      calendarOpenedByClick = false;
+      return;
+    }
     calendarOpenedByClick = true;
 
     if (calendarDropdown.classList.contains("open") && phase === "idle" && !rangeStart) {
@@ -438,6 +451,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   checkoutInput?.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (calendarOpenedByFocus) {
+      calendarOpenedByFocus = false;
+      calendarOpenedByClick = false;
+      return;
+    }
     calendarOpenedByClick = true;
 
     if (rangeStart && !rangeEnd) {
@@ -458,6 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (calendarOpenedByClick) { calendarOpenedByClick = false; return; }
     if (!calendarDropdown.classList.contains("open")) {
       openCalendarDropdown();
+      calendarOpenedByFocus = true;
     }
   });
 
@@ -466,6 +485,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!calendarDropdown.classList.contains("open")) {
       if (rangeStart && !rangeEnd) phase = "selecting";
       openCalendarDropdown();
+      calendarOpenedByFocus = true;
     }
   });
 
@@ -565,13 +585,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       function updateCounter() {
         counterValue.textContent = value;
-        minusBtn.classList.toggle("disabled", value <= min);
+        const minusDisabled = value <= min;
+        minusBtn.classList.toggle("disabled", minusDisabled);
+        minusBtn.disabled = minusDisabled;
         const isOrang = item.dataset.group === "dewasa" || item.dataset.group === "anak";
-        plusBtn.classList.toggle("disabled",
-          isOrang
-            ? value >= activeMax() || getTotal() >= (window.ACTIVE_MAX_TAMU || window.MAX_TAMU || 16)
-            : value >= activeMax()
-        );
+        const plusDisabled = isOrang
+          ? value >= activeMax() || getTotal() >= (window.ACTIVE_MAX_TAMU || window.MAX_TAMU || 16)
+          : value >= activeMax();
+        plusBtn.classList.toggle("disabled", plusDisabled);
+        plusBtn.disabled = plusDisabled;
       }
 
       plusBtn.addEventListener("click", () => {
@@ -613,7 +635,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <h4 class="counter-desc">17 Tahun ke Atas</h4>
           </div>
           <div class="counter-control">
-            <button type="button" class="counter-button minus">−</button>
+            <button type="button" class="counter-button minus disabled" disabled>−</button>
             <span class="counter-value">1</span>
             <button type="button" class="counter-button plus">+</button>
           </div>
@@ -624,7 +646,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <h4 class="counter-desc">2–17 Tahun</h4>
           </div>
           <div class="counter-control">
-            <button type="button" class="counter-button minus">−</button>
+            <button type="button" class="counter-button minus disabled" disabled>−</button>
             <span class="counter-value">0</span>
             <button type="button" class="counter-button plus">+</button>
           </div>
@@ -635,18 +657,18 @@ document.addEventListener("DOMContentLoaded", () => {
             <h4 class="counter-desc">2 Tahun ke Bawah</h4>
           </div>
           <div class="counter-control">
-            <button type="button" class="counter-button minus">−</button>
+            <button type="button" class="counter-button minus disabled" disabled>−</button>
             <span class="counter-value">0</span>
             <button type="button" class="counter-button plus">+</button>
           </div>
         </div>
-        <div class="counter-row" data-min="0" data-max="${bolehHewan ? 5 : 0}" data-group="hewan" ${hewanDisabledAttr} ${hewanDisabledStyle}>
+        <div class="counter-row" data-min="0" data-max="${bolehHewan ? 5 : 0}" data-group="hewan" data-allowed="${bolehHewan ? 1 : 0}" ${hewanDisabledAttr} ${hewanDisabledStyle}>
           <div class="counter-info">
             <h3 class="counter-label">Hewan Peliharaan</h3>
             ${!bolehHewan ? '<h4 class="counter-desc" style="color:#c0392b;">Tidak diperbolehkan</h4>' : ''}
           </div>
           <div class="counter-control">
-            <button type="button" class="counter-button minus">−</button>
+            <button type="button" class="counter-button minus disabled" disabled>−</button>
             <span class="counter-value">0</span>
             <button type="button" class="counter-button plus">+</button>
           </div>
@@ -669,10 +691,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  guestInput?.addEventListener("click", (e) => { e.stopPropagation(); if (guestLoaded) toggleGuestDropdown(); });
+  guestInput?.addEventListener("pointerdown", () => { guestOpenedByFocus = false; });
+  guestInput?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!guestLoaded) return;
+    if (guestOpenedByFocus) {
+      guestOpenedByFocus = false;
+      return;
+    }
+    toggleGuestDropdown();
+  });
   guestInput?.addEventListener("focus", (e) => {
     e.stopPropagation();
-    if (guestLoaded && !guestDropdown.classList.contains("open")) toggleGuestDropdown();
+    if (guestLoaded && !guestDropdown.classList.contains("open")) {
+      toggleGuestDropdown();
+      guestOpenedByFocus = true;
+    }
   });
   guestInput?.addEventListener("keydown", (e) => { e.preventDefault(); });
 

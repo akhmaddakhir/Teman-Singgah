@@ -1,6 +1,6 @@
 <?php
 // host/onboarding/pages/save_policies.php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 header('Content-Type: application/json');
 
 $input = json_decode(file_get_contents('php://input'), true);

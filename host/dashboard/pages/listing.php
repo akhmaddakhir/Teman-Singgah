@@ -38,7 +38,7 @@ function statusInfo(string $s): array
   <title>Listing | Teman Singgah</title>
   <link rel="icon" href="../../../assets/logo/logo_temansinggah.svg" />
   <link rel="stylesheet" href="../../../components/root.css" />
-  <link rel="stylesheet" href="../../../components/navbar.css" />
+  <link rel="stylesheet" href="../../../components/navbar.css?v=host-dropdown-20260618" />
   <link rel="stylesheet" href="../../../components/footer.css" />
   <link rel="stylesheet" href="../../../popups/auth.css" />
   <link rel="stylesheet" href="../styles/listing.css" />
@@ -326,7 +326,7 @@ function statusInfo(string $s): array
         <button class="header-button list-button" title="Tampilan list">
           <i class="ph-bold ph-rows"></i>
         </button>
-        <a href="../../onboarding/pages/about_place.html" class="header-button" title="Tambah listing">
+        <a href="../../onboarding/pages/save_exit.php" class="header-button" title="Tambah listing">
           <i class="ph-bold ph-plus"></i>
         </a>
       </div>
@@ -338,7 +338,7 @@ function statusInfo(string $s): array
         <div style="text-align:center;padding:64px 24px;color:var(--color-text-secondary);">
           <i class="ph-bold ph-house-simple" style="font-size:2.5rem;margin-bottom:12px;display:block;"></i>
           <p style="font-size:1rem;margin-bottom:20px;">Belum ada listing. Yuk tambahkan properti pertamamu!</p>
-          <a href="listing_edit.php" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+          <a href="../../onboarding/pages/save_exit.php" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
                   background:var(--color-primary);color:#fff;border-radius:var(--radius-full);
                   font-weight:600;font-size:0.875rem;text-decoration:none;">
             <i class="ph-bold ph-plus"></i> Tambah Listing
@@ -528,8 +528,8 @@ function statusInfo(string $s): array
   <!-- Toast -->
   <div class="ts-toast" id="tsToast"></div>
 
-  <script src="../scripts/listing.js"></script>
-  <script src="../../../components/navbar.js"></script>
+  <script src="../scripts/listing.js?v=view-state-20260618"></script>
+  <script src="../../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../../popups/auth.js"></script>
 
   <script>

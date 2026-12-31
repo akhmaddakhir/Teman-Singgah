@@ -336,7 +336,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
     <title><?= $pageTitle ?> — Teman Singgah</title>
     <link rel="icon" href="../../../assets/logo/logo_temansinggah.svg" />
     <link rel="stylesheet" href="../../../components/root.css" />
-    <link rel="stylesheet" href="../../../components/navbar.css" />
+    <link rel="stylesheet" href="../../../components/navbar.css?v=host-dropdown-20260618" />
     <link rel="stylesheet" href="../../../components/footer.css" />
     <link rel="stylesheet" href="../../../popups/auth.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -348,17 +348,17 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" />
     <style>
         .edit-wrap {
-            max-width: 780px;
+            max-width: 960px;
             margin: 0 auto;
-            margin-top: 100px;
-            padding: 0 var(--space-24) var(--space-96);
+            margin-top: 104px;
+            padding: 0 var(--space-32) var(--space-96);
         }
 
         .breadcrumb {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 0.85rem;
+            gap: var(--space-6);
+            font-size: var(--text-sm);
             color: var(--color-text-secondary);
             margin-bottom: var(--space-24);
         }
@@ -373,36 +373,39 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .page-header {
-            margin-bottom: var(--space-40);
+            margin-bottom: var(--space-32);
         }
 
         .page-header h1 {
             font-size: var(--text-3xl);
             font-weight: var(--font-bold);
             color: var(--color-text-primary);
-            font-family: 'Inter', sans-serif;
             margin-bottom: var(--space-8);
+            line-height: 1.2;
         }
 
         .page-header p {
             color: var(--color-text-secondary);
-            font-size: 0.9375rem;
+            font-size: var(--text-base);
+            line-height: 1.6;
+            max-width: 640px;
         }
 
         .form-section {
             background: var(--color-bg-card, #fff);
-            border: 1px solid var(--color-border-subtle);
-            border-radius: var(--radius-3xl);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-2xl);
             padding: var(--space-32);
             margin-bottom: var(--space-24);
+            box-shadow: var(--shadow-card);
         }
 
         .form-section-title {
             display: flex;
             align-items: center;
             gap: var(--space-12);
-            font-size: var(--text-lg);
-            font-weight: var(--font-bold);
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
             color: var(--color-text-primary);
             margin-bottom: var(--space-24);
             padding-bottom: var(--space-16);
@@ -410,15 +413,15 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .form-section-title .section-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: var(--radius-lg);
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
             background: var(--color-primary-light);
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--color-primary);
-            font-size: 1rem;
+            font-size: var(--text-lg);
             flex-shrink: 0;
         }
 
@@ -439,35 +442,35 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
 
         .form-label {
             display: block;
-            font-size: 0.875rem;
-            font-weight: 600;
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
             color: var(--color-text-primary);
             margin-bottom: var(--space-8);
         }
 
         .form-label .required {
-            color: #dc2626;
+            color: var(--color-error);
             margin-left: 2px;
         }
 
         .form-hint {
-            font-size: 0.775rem;
+            font-size: var(--text-xs);
             color: var(--color-text-secondary);
-            margin-top: 5px;
+            margin-top: var(--space-6);
         }
 
         .form-input,
         .form-select,
         .form-textarea {
             width: 100%;
-            padding: 11px 14px;
-            border: 1.5px solid var(--color-border-strong, #d1d5db);
+            padding: var(--space-12) var(--space-14);
+            border: 1.5px solid var(--color-border);
             border-radius: var(--radius-xl);
-            font-size: 0.9375rem;
+            font-size: var(--text-base);
             color: var(--color-text-primary);
-            background: var(--color-bg, #fff);
-            transition: border-color 0.15s, box-shadow 0.15s;
-            font-family: 'Inter', sans-serif;
+            background: var(--color-bg-card);
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+            font-family: var(--font-family);
             box-sizing: border-box;
         }
 
@@ -476,7 +479,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         .form-textarea:focus {
             outline: none;
             border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 99, 102, 241), 0.12);
+            box-shadow: 0 0 0 4px rgba(139, 37, 0, 0.08);
         }
 
         .form-select {
@@ -519,7 +522,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             height: 36px;
             min-width: 36px;
             min-height: 36px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
             border: 1.5px solid var(--color-border-strong);
             background: transparent;
             cursor: pointer;
@@ -528,14 +531,20 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             justify-content: center;
             font-size: 1rem;
             color: var(--color-text-primary);
-            transition: background 0.1s;
+            transition: all var(--transition-base);
             flex-shrink: 0;
             padding: 0;
             line-height: 1;
         }
 
         .stepper-btn:hover {
-            background: var(--color-border-subtle);
+            background: var(--color-bg-section);
+            transform: var(--button-transform-hover);
+        }
+
+        .stepper-btn:active {
+            background: var(--color-bg-skeleton);
+            transform: scale(0.99);
         }
 
         .stepper-btn:disabled {
@@ -545,7 +554,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
 
         .stepper-val {
             font-size: 1rem;
-            font-weight: 600;
+            font-weight: var(--font-semibold);
             min-width: 24px;
             text-align: center;
             color: var(--color-text-primary);
@@ -559,33 +568,35 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
 
         .facility-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: var(--space-10);
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-16);
         }
 
         .facility-check {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 10px 14px;
+            gap: var(--space-12);
+            padding: var(--space-16);
             border: 1.5px solid var(--color-border-subtle);
-            border-radius: var(--radius-xl);
+            border-radius: var(--radius-2xl);
             cursor: pointer;
-            font-size: 0.875rem;
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
             color: var(--color-text-primary);
-            transition: border-color 0.15s, background 0.15s;
+            background: var(--color-bg-card);
+            transition: all var(--transition-base);
             user-select: none;
         }
 
         .facility-check:hover {
-            border-color: var(--color-primary);
-            background: var(--color-primary-light);
+            border-color: var(--color-border-strong);
+            background: var(--color-bg-section);
         }
 
         .facility-check.selected {
             border-color: var(--color-primary);
-            background: var(--color-primary-light);
-            font-weight: 600;
+            background: var(--color-primary-subtle);
+            font-weight: var(--font-semibold);
         }
 
         .facility-check input[type="checkbox"] {
@@ -603,7 +614,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             flex-shrink: 0;
             font-size: 0.7rem;
             color: transparent;
-            transition: all 0.15s;
+            transition: all var(--transition-fast);
         }
 
         .facility-check.selected .check-icon {
@@ -622,14 +633,15 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
-            padding: 10px 8px;
+            gap: var(--space-6);
+            padding: var(--space-12) var(--space-8);
             border: 1.5px solid var(--color-border-subtle);
             border-radius: var(--radius-xl);
             cursor: pointer;
-            font-size: 0.8rem;
+            font-size: var(--text-sm);
             color: var(--color-text-secondary);
-            transition: all 0.15s;
+            background: var(--color-bg-card);
+            transition: all var(--transition-fast);
             text-align: center;
             user-select: none;
         }
@@ -643,37 +655,39 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .toggle-opt:hover {
-            border-color: var(--color-primary);
+            border-color: var(--color-border-strong);
+            background: var(--color-bg-section);
             color: var(--color-primary);
         }
 
         .toggle-opt.selected-yes {
-            border-color: #16a34a;
-            background: #f0fdf4;
-            color: #16a34a;
-            font-weight: 600;
+            border-color: var(--color-success);
+            background: var(--color-success-light);
+            color: var(--color-success);
+            font-weight: var(--font-semibold);
         }
 
         .toggle-opt.selected-no {
-            border-color: #dc2626;
-            background: #fef2f2;
-            color: #dc2626;
-            font-weight: 600;
+            border-color: var(--color-error);
+            background: var(--color-error-light);
+            color: var(--color-error);
+            font-weight: var(--font-semibold);
         }
 
         .photo-upload-area {
             border: 2px dashed var(--color-border-strong);
-            border-radius: var(--radius-2xl);
-            padding: var(--space-32);
+            border-radius: var(--radius-3xl);
+            padding: var(--space-48);
             text-align: center;
             cursor: pointer;
-            transition: border-color 0.15s, background 0.15s;
+            transition: all var(--transition-base);
             margin-bottom: var(--space-16);
+            background: var(--color-bg-section);
         }
 
         .photo-upload-area:hover {
             border-color: var(--color-primary);
-            background: var(--color-primary-light);
+            box-shadow: var(--shadow-card);
         }
 
         .photo-upload-area i {
@@ -695,14 +709,14 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
 
         .photo-preview-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
             gap: var(--space-12);
         }
 
         .photo-preview-item {
             position: relative;
             aspect-ratio: 1;
-            border-radius: var(--radius-xl);
+            border-radius: var(--radius-2xl);
             overflow: hidden;
             border: 2px solid transparent;
             background: var(--color-border-subtle);
@@ -723,7 +737,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             bottom: 5px;
             left: 5px;
             background: var(--color-primary);
-            color: #fff;
+            color: var(--color-text-inverse);
             font-size: 0.65rem;
             font-weight: 700;
             padding: 2px 7px;
@@ -737,9 +751,9 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             right: 5px;
             width: 22px;
             height: 22px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
             background: rgba(0, 0, 0, 0.55);
-            color: #fff;
+            color: var(--color-text-inverse);
             border: none;
             cursor: pointer;
             display: flex;
@@ -755,33 +769,39 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .status-options {
-            display: flex;
-            gap: var(--space-12);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-16);
         }
 
         .status-opt {
-            flex: 1;
-            padding: 14px var(--space-16);
-            border: 2px solid var(--color-border-subtle);
+            padding: var(--space-20);
+            border: 1.5px solid var(--color-border-subtle);
             border-radius: var(--radius-2xl);
             cursor: pointer;
-            text-align: center;
-            transition: all 0.15s;
+            text-align: left;
+            background: var(--color-bg-card);
+            transition: all var(--transition-base);
+        }
+
+        .status-opt:hover {
+            border-color: var(--color-border-strong);
+            background: var(--color-bg-section);
         }
 
         .status-opt.selected-aktif {
-            border-color: #16a34a;
-            background: #f0fdf4;
+            border-color: var(--color-success);
+            background: var(--color-success-light);
         }
 
         .status-opt.selected-draft {
-            border-color: #ca8a04;
-            background: #fefce8;
+            border-color: var(--color-warning);
+            background: var(--color-warning-light);
         }
 
         .status-opt.selected-nonaktif {
-            border-color: #dc2626;
-            background: #fef2f2;
+            border-color: var(--color-error);
+            background: var(--color-error-light);
         }
 
         .status-opt input {
@@ -789,30 +809,32 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .status-opt-label {
-            font-weight: 700;
-            font-size: 0.875rem;
+            font-weight: var(--font-semibold);
+            font-size: var(--text-base);
             color: var(--color-text-primary);
             margin-bottom: 3px;
         }
 
         .status-opt-desc {
-            font-size: 0.775rem;
+            font-size: var(--text-sm);
             color: var(--color-text-secondary);
+            line-height: 1.5;
         }
 
         .submit-bar {
             position: sticky;
-            bottom: 24px;
+            bottom: var(--space-16);
             display: flex;
-            justify-content: flex-end;
+            justify-content: space-between;
+            align-items: center;
             gap: var(--space-12);
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(8px);
-            border: 1px solid var(--color-border-subtle);
+            border: 1.5px solid var(--color-border-subtle);
             border-radius: var(--radius-2xl);
             padding: var(--space-16) var(--space-24);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            z-index: 100;
+            box-shadow: var(--shadow-float);
+            z-index: var(--z-sticky);
         }
 
         .btn-outline {
@@ -821,18 +843,24 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             gap: 7px;
             padding: 11px 20px;
             border: 1.5px solid var(--color-border-strong);
-            border-radius: var(--radius-xl);
+            border-radius: var(--radius-md);
             background: transparent;
             color: var(--color-text-primary);
             font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
-            transition: background 0.15s;
+            transition: all var(--transition-base);
         }
 
         .btn-outline:hover {
-            background: var(--color-border-subtle);
+            color: var(--color-primary);
+            background: var(--color-bg-section);
+        }
+
+        .btn-outline:active {
+            background: var(--color-bg-skeleton);
+            transform: scale(0.99);
         }
 
         .btn-primary {
@@ -842,16 +870,21 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             padding: 11px 24px;
             border-radius: var(--radius-xl);
             background: var(--color-primary);
-            color: #fff;
+            color: var(--color-text-inverse);
             font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
             border: none;
-            transition: background 0.15s;
+            transition: all var(--transition-base);
         }
 
         .btn-primary:hover {
             background: var(--color-primary-hover);
+        }
+
+        .btn-primary:active {
+            background: var(--color-primary-active);
+            transform: scale(0.99);
         }
 
         .btn-primary:disabled {
@@ -864,22 +897,22 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             align-items: center;
             gap: 10px;
             padding: 14px 20px;
-            border-radius: var(--radius-2xl);
+            border-radius: var(--radius-xl);
             font-size: 0.9rem;
             font-weight: 500;
             margin-bottom: var(--space-24);
         }
 
         .flash-msg.error {
-            background: #fef2f2;
-            color: #dc2626;
-            border: 1px solid #fecaca;
+            background: var(--color-error-light);
+            color: var(--color-error);
+            border: 1.5px solid var(--color-error-light-active);
         }
 
         .flash-msg.success {
-            background: #f0fdf4;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
+            background: var(--color-success-light);
+            color: var(--color-success);
+            border: 1.5px solid var(--color-success-light-active);
         }
 
         .ts-toast {
@@ -887,8 +920,8 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             bottom: 28px;
             left: 50%;
             transform: translateX(-50%) translateY(12px);
-            background: #111827;
-            color: #fff;
+            background: var(--color-text-primary);
+            color: var(--color-text-inverse);
             font-size: 0.875rem;
             font-weight: 500;
             padding: 11px 20px;
@@ -906,11 +939,11 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .ts-toast.success {
-            background: #15803d;
+            background: var(--color-success);
         }
 
         .ts-toast.error {
-            background: #dc2626;
+            background: var(--color-error);
         }
 
         .input-prefix {
@@ -944,16 +977,22 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             display: flex;
             align-items: center;
             gap: var(--space-12);
-            padding: var(--space-14) var(--space-16);
-            border: 1px solid var(--color-border-subtle);
-            border-radius: var(--radius-xl);
+            padding: var(--space-16);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-2xl);
             background: var(--color-bg-card, #fff);
+            transition: all var(--transition-base);
+        }
+
+        .room-entry-edit:hover {
+            border-color: var(--color-border-strong);
+            background: var(--color-bg-section);
         }
 
         .room-entry-thumb {
             width: 56px;
             height: 56px;
-            border-radius: var(--radius-lg);
+            border-radius: var(--radius-xl);
             overflow: hidden;
             flex-shrink: 0;
             background: var(--color-bg-skeleton);
@@ -980,7 +1019,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
 
         .room-entry-name-edit {
             font-size: 0.9rem;
-            font-weight: 700;
+            font-weight: var(--font-semibold);
             color: var(--color-text-primary);
             display: block;
             margin-bottom: 2px;
@@ -1001,19 +1040,20 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 7px 12px;
+            padding: var(--space-8) var(--space-12);
             border: 1.5px solid var(--color-border-strong);
-            border-radius: var(--radius-lg);
+            border-radius: var(--radius-md);
             background: transparent;
             color: var(--color-text-primary);
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
             cursor: pointer;
-            transition: background 0.15s;
+            transition: all var(--transition-base);
         }
 
         .room-edit-btn-small:hover {
-            background: var(--color-border-subtle);
+            color: var(--color-primary);
+            background: var(--color-bg-section);
         }
 
         .room-delete-btn-small {
@@ -1022,31 +1062,31 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             justify-content: center;
             width: 34px;
             height: 34px;
-            border: 1.5px solid #fecaca;
-            border-radius: var(--radius-lg);
-            background: #fef2f2;
-            color: #dc2626;
+            border: 1.5px solid var(--color-error-light-active);
+            border-radius: var(--radius-md);
+            background: var(--color-error-light);
+            color: var(--color-error);
             cursor: pointer;
-            transition: background 0.15s;
+            transition: all var(--transition-base);
         }
 
         .room-delete-btn-small:hover {
-            background: #fee2e2;
+            background: var(--color-error-light-hover);
         }
 
         .add-room-btn-edit {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 10px 18px;
+            padding: var(--space-16) var(--space-20);
             border: 2px dashed var(--color-border-strong);
-            border-radius: var(--radius-xl);
+            border-radius: var(--radius-2xl);
             background: transparent;
             color: var(--color-text-secondary);
-            font-size: 0.875rem;
-            font-weight: 600;
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
             cursor: pointer;
-            transition: border-color 0.15s, color 0.15s, background 0.15s;
+            transition: all var(--transition-base);
             width: 100%;
             justify-content: center;
         }
@@ -1062,8 +1102,8 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.45);
-            z-index: 9000;
+            background: var(--color-bg-overlay);
+            z-index: var(--z-modal);
             align-items: center;
             justify-content: center;
             padding: var(--space-16);
@@ -1074,30 +1114,31 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .room-modal-box {
-            background: #fff;
-            border-radius: 20px;
+            background: var(--color-bg-card);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-3xl);
             width: 100%;
             max-width: 660px;
             max-height: 92vh;
             overflow-y: auto;
-            box-shadow: 0 16px 56px rgba(0, 0, 0, 0.22);
+            box-shadow: var(--shadow-dropdown);
         }
 
         .room-modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 20px 24px 16px;
-            border-bottom: 1px solid var(--color-border-subtle);
+            padding: var(--space-20) var(--space-24) var(--space-16);
+            border-bottom: 1.5px solid var(--color-border-subtle);
             position: sticky;
             top: 0;
-            background: #fff;
+            background: var(--color-bg-card);
             z-index: 1;
         }
 
         .room-modal-header h3 {
-            font-size: 1rem;
-            font-weight: 700;
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
             color: var(--color-text-primary);
             margin: 0;
         }
@@ -1105,7 +1146,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         .room-modal-close {
             width: 30px;
             height: 30px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
             border: 1.5px solid var(--color-border-strong);
             background: transparent;
             cursor: pointer;
@@ -1114,26 +1155,26 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             justify-content: center;
             color: var(--color-text-secondary);
             font-size: 0.8rem;
-            transition: background 0.15s;
+            transition: all var(--transition-base);
         }
 
         .room-modal-close:hover {
-            background: var(--color-border-subtle);
+            background: var(--color-bg-section);
         }
 
         .room-modal-body {
-            padding: 20px 24px;
+            padding: var(--space-24);
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: var(--space-16);
         }
 
         .room-modal-footer {
             display: flex;
             justify-content: flex-end;
-            gap: 8px;
-            padding: 16px 24px;
-            border-top: 1px solid var(--color-border-subtle);
+            gap: var(--space-8);
+            padding: var(--space-16) var(--space-24);
+            border-top: 1.5px solid var(--color-border-subtle);
         }
 
         /* foto + fields row */
@@ -1147,7 +1188,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             width: 150px;
             min-width: 150px;
             height: 108px;
-            border-radius: 12px;
+            border-radius: var(--radius-2xl);
             border: 1.5px dashed var(--color-border-strong);
             cursor: pointer;
             overflow: hidden;
@@ -1155,8 +1196,8 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             align-items: center;
             justify-content: center;
             position: relative;
-            background: var(--color-bg, #f9fafb);
-            transition: border-color 0.15s, background 0.15s;
+            background: var(--color-bg-section);
+            transition: all var(--transition-base);
             flex-shrink: 0;
         }
 
@@ -1194,9 +1235,9 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             right: 6px;
             width: 22px;
             height: 22px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
             background: rgba(0, 0, 0, 0.55);
-            color: #fff;
+            color: var(--color-text-inverse);
             border: none;
             cursor: pointer;
             display: none;
@@ -1228,27 +1269,28 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .rm-label {
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
             color: var(--color-text-secondary);
         }
 
         .rm-input {
-            padding: 9px 12px;
-            border: 1.5px solid var(--color-border-strong, #d1d5db);
-            border-radius: 10px;
-            font-size: 0.875rem;
+            padding: var(--space-10) var(--space-12);
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            font-size: var(--text-sm);
             color: var(--color-text-primary);
-            background: var(--color-bg, #fff);
-            font-family: 'Inter', sans-serif;
+            background: var(--color-bg-card);
+            font-family: var(--font-family);
             width: 100%;
             box-sizing: border-box;
-            transition: border-color 0.15s;
+            transition: all var(--transition-fast);
         }
 
         .rm-input:focus {
             outline: none;
             border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px rgba(139, 37, 0, 0.08);
         }
 
         .rm-prefix {
@@ -1281,7 +1323,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
             width: 30px;
             height: 30px;
             min-width: 30px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
             border: 1.5px solid var(--color-border-strong);
             background: transparent;
             cursor: pointer;
@@ -1295,7 +1337,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .rm-stepper-btn:hover {
-            background: var(--color-border-subtle);
+            background: var(--color-bg-section);
         }
 
         .rm-stepper-val {
@@ -1306,23 +1348,24 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .rm-textarea {
-            padding: 9px 12px;
-            border: 1.5px solid var(--color-border-strong, #d1d5db);
-            border-radius: 10px;
-            font-size: 0.875rem;
+            padding: var(--space-10) var(--space-12);
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            font-size: var(--text-sm);
             color: var(--color-text-primary);
-            background: var(--color-bg, #fff);
-            font-family: 'Inter', sans-serif;
+            background: var(--color-bg-card);
+            font-family: var(--font-family);
             width: 100%;
             box-sizing: border-box;
             resize: none;
             line-height: 1.55;
-            transition: border-color 0.15s;
+            transition: all var(--transition-fast);
         }
 
         .rm-textarea:focus {
             outline: none;
             border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px rgba(139, 37, 0, 0.08);
         }
 
         .rm-section-label {
@@ -1337,20 +1380,21 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         .room-facilities-grid-edit {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
-            gap: 6px;
+            gap: var(--space-8);
         }
 
         .facility-chip-edit {
             display: flex;
             align-items: center;
-            gap: 7px;
-            padding: 7px 11px;
+            gap: var(--space-8);
+            padding: var(--space-10) var(--space-12);
             border: 1.5px solid var(--color-border-subtle);
-            border-radius: 9px;
+            border-radius: var(--radius-lg);
             cursor: pointer;
-            font-size: 0.8125rem;
+            font-size: var(--text-sm);
             color: var(--color-text-primary);
-            transition: border-color 0.15s, background 0.15s;
+            background: var(--color-bg-card);
+            transition: all var(--transition-fast);
             user-select: none;
         }
 
@@ -1364,32 +1408,41 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
         }
 
         .facility-chip-edit:hover {
-            border-color: var(--color-primary);
-            background: var(--color-primary-light);
+            border-color: var(--color-border-strong);
+            background: var(--color-bg-section);
         }
 
         .facility-chip-edit.checked {
             border-color: var(--color-primary);
-            background: var(--color-primary-light);
-            font-weight: 600;
+            background: var(--color-primary-subtle);
+            font-weight: var(--font-semibold);
         }
 
         .form-error-inline {
             font-size: 0.8125rem;
-            color: #dc2626;
+            color: var(--color-error);
             margin-top: 4px;
             display: none;
         }
 
         @media (max-width: 640px) {
+            .edit-wrap {
+                margin-top: 92px;
+                padding: 0 var(--space-16) var(--space-64);
+            }
+
+            .form-section {
+                padding: var(--space-20);
+            }
+
+            .facility-grid,
+            .status-options {
+                grid-template-columns: 1fr;
+            }
 
             .form-row.cols-2,
             .form-row.cols-3 {
                 grid-template-columns: 1fr;
-            }
-
-            .status-options {
-                flex-direction: column;
             }
 
             .rm-top-row {
@@ -1403,6 +1456,32 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
 
             .rm-field-row {
                 grid-template-columns: 1fr;
+            }
+
+            .room-entry-edit {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .room-entry-info-edit {
+                flex-basis: calc(100% - 68px);
+            }
+
+            .room-entry-btns {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .submit-bar {
+                bottom: var(--space-8);
+                padding: var(--space-12);
+            }
+
+            .btn-outline,
+            .btn-primary {
+                justify-content: center;
+                flex: 1;
+                padding: var(--space-12) var(--space-14);
             }
         }
     </style>
@@ -1905,12 +1984,12 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
                         <div class="rm-fields-right">
                             <div class="rm-field-row">
                                 <div class="rm-field">
-                                    <label class="rm-label">Nama kamar <span style="color:#dc2626">*</span></label>
+                                    <label class="rm-label">Nama kamar <span style="color:var(--color-error)">*</span></label>
                                     <input type="text" id="modalRoomNama" class="rm-input" placeholder="cth. Suite Deluxe"
                                         maxlength="100" />
                                 </div>
                                 <div class="rm-field">
-                                    <label class="rm-label">Harga per malam <span style="color:#dc2626">*</span></label>
+                                    <label class="rm-label">Harga per malam <span style="color:var(--color-error)">*</span></label>
                                     <div class="rm-prefix">
                                         <span class="rm-prefix-text">Rp</span>
                                         <input type="number" id="modalRoomHarga" class="rm-input" placeholder="850000"
@@ -1991,7 +2070,7 @@ $pageTitle = $isEdit ? 'Edit Listing' : 'Tambah Listing';
 
     <div class="ts-toast" id="tsToast"></div>
 
-    <script src="../../../components/navbar.js"></script>
+    <script src="../../../components/navbar.js?v=dropdown-20260622"></script>
     <script src="../../../popups/auth.js"></script>
     <script>
         const LISTING_ID = <?= (int) $listingId ?>;

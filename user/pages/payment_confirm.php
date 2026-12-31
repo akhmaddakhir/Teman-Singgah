@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 require_once '../../koneksi.php';
 
 if (!isset($_SESSION['id'])) {
@@ -152,7 +152,7 @@ unset($_SESSION['booking_error']);
   <link rel="stylesheet" href="../../components/navbar.css" />
   <link rel="stylesheet" href="../../popups/auth.css" />
   <link rel="stylesheet" href="../styles/payment_confirm.css" />
-  <link rel="stylesheet" href="../styles/payment_confirm_patch.css" />
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script type="module" src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js"></script>
 </head>
@@ -404,7 +404,7 @@ unset($_SESSION['booking_error']);
 
           <div style="margin-top:16px;">
 
-            <div style="font-size:13px; color:#888; margin-bottom:16px; line-height:1.8;">
+            <div style="font-size:13px; color:var(--color-text-secondary); margin-bottom:16px; line-height:1.8;">
               <div>
                 <i class="ph-bold ph-calendar"></i>
                 <?= $fmt_in ?> &rarr; <?= $fmt_out ?> (<?= $jumlah_malam ?> malam)
@@ -557,7 +557,7 @@ unset($_SESSION['booking_error']);
           <div class="expand-info-label expand-price-label">Rincian Harga</div>
 
           <?php if ($nama_kamar): ?>
-            <div class="expand-price-row" style="color:#888; font-size:13px;">
+            <div class="expand-price-row" style="color:var(--color-text-secondary); font-size:13px;">
               <span>Kamar dipilih</span>
               <span><?= htmlspecialchars($nama_kamar) ?></span>
             </div>
@@ -583,7 +583,7 @@ unset($_SESSION['booking_error']);
             </div>
           <?php endif; ?>
 
-          <div class="expand-price-row" style="color:#888; font-size:13px;">
+          <div class="expand-price-row" style="color:var(--color-text-secondary); font-size:13px;">
             <span>Biaya layanan (5%)</span>
             <span>Rp<?= number_format($biaya_layanan, 0, ',', '.') ?></span>
           </div>
@@ -699,17 +699,18 @@ unset($_SESSION['booking_error']);
         }
 
         if (cardIds.includes(metode)) {
+          const cardNumber = document.getElementById('cardNumber')?.value.replace(/\D/g, '') || '';
           document.getElementById('inputNoHp').value = '';
           document.getElementById('inputNamaKartu').value = document.getElementById('cardName')?.value || '';
-          document.getElementById('inputNomorKartu').value = document.getElementById('cardNumber')?.value.replace(/\s+/g, '') || '';
-          document.getElementById('inputExpiredKartu').value = document.getElementById('cardExpiry')?.value.replace(/\s/g, '') || '';
-          document.getElementById('inputCvv').value = document.getElementById('cardCvv')?.value || '';
+          document.getElementById('inputNomorKartu').value = cardNumber.slice(-4);
+          document.getElementById('inputExpiredKartu').value = '';
+          document.getElementById('inputCvv').value = '';
         }
       });
     })();
   </script>
 
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../popups/auth.js"></script>
 
 </body>

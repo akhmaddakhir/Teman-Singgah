@@ -1,6 +1,6 @@
 <?php
 //hitung jarak user vs listings pakai Haversine, return JSON
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 header('Content-Type: application/json');
 
 $lat = isset($_GET['lat']) ? (float) $_GET['lat'] : null;

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
 
 if (!isset($_SESSION['id']) || $_SESSION['role'] !== 'Admin') {
@@ -54,9 +54,9 @@ $result = mysqli_query($koneksi, "SELECT * FROM users WHERE role != 'Admin' ORDE
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>Pengguna | Admin Teman Singgah</title>
-  <link rel="icon" href="/teman_singgah/assets/logo/logo_temansinggah.svg" />
-  <link rel="stylesheet" href="/teman_singgah/components/root.css" />
-  <link rel="stylesheet" href="/teman_singgah/admin/dashboard.css" />
+  <link rel="icon" href="../../assets/logo/logo_temansinggah.svg" />
+  <link rel="stylesheet" href="../../components/root.css" />
+  <link rel="stylesheet" href="../../admin/dashboard.css" />
   <link href="https://fonts.googleapis.com" rel="preconnect" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link
@@ -619,7 +619,7 @@ $result = mysqli_query($koneksi, "SELECT * FROM users WHERE role != 'Admin' ORDE
     </div>
   </div>
 
-  <script src="/teman_singgah/admin/dashboard.js"></script>
+  <script src="../../admin/dashboard.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
 

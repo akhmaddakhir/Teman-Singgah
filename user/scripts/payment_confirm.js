@@ -158,7 +158,17 @@ function setupSubmitHandler() {
   if (!form) return;
 
   form.addEventListener("submit", function (e) {
-    let detail = {};
+    const inputNoHp = document.getElementById("inputNoHp");
+    const inputNamaKartu = document.getElementById("inputNamaKartu");
+    const inputNomorKartu = document.getElementById("inputNomorKartu");
+    const inputExpiredKartu = document.getElementById("inputExpiredKartu");
+    const inputCvv = document.getElementById("inputCvv");
+
+    if (inputNoHp) inputNoHp.value = "";
+    if (inputNamaKartu) inputNamaKartu.value = "";
+    if (inputNomorKartu) inputNomorKartu.value = "";
+    if (inputExpiredKartu) inputExpiredKartu.value = "";
+    if (inputCvv) inputCvv.value = "";
 
     if (cardMethods.includes(selectedMethod)) {
       const nomor = (document.getElementById("cardNumber")?.value || "").replace(/\s/g, "");
@@ -170,7 +180,9 @@ function setupSubmitHandler() {
       if (expiry.length < 5) { e.preventDefault(); alert("Masukkan tanggal berlaku kartu (MM/YY)."); return; }
       if (!cvv) { e.preventDefault(); alert("Masukkan CVV/CVC kartu."); return; }
       if (!nama) { e.preventDefault(); alert("Masukkan nama yang tertera di kartu."); return; }
-      detail = { nomor, expiry, nama, brand: selectedMethod };
+
+      if (inputNamaKartu) inputNamaKartu.value = nama;
+      if (inputNomorKartu) inputNomorKartu.value = nomor.slice(-4);
 
     } else if (ewalletMethods.includes(selectedMethod)) {
       const hp = (document.getElementById("ewalletNumber")?.value || "").trim();
@@ -179,11 +191,8 @@ function setupSubmitHandler() {
         alert("Masukkan nomor HP / akun " + (methodLabels[selectedMethod] || selectedMethod) + " yang valid.");
         return;
       }
-      detail = { nomor_hp: hp };
+      if (inputNoHp) inputNoHp.value = hp.replace(/\D/g, "");
     }
-
-    const inputDetail = document.getElementById("inputDetailBayar");
-    if (inputDetail) inputDetail.value = JSON.stringify(detail);
 
     const btn = document.getElementById("btnKonfirmasi");
     if (btn) {

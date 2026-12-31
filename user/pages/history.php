@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
 
 if (!isset($_SESSION['user_id'])) {
@@ -580,7 +580,7 @@ function listing_img(array $b): string
                       <?= fmt_harga($b['total_harga']) ?>
                       <span>/ total</span>
                     </div>
-                    <p class="trip-id" style="font-size:0.75rem;color:var(--color-muted,#888);margin-top:2px;">
+                    <p class="trip-id" style="font-size:0.75rem;color:var(--color-text-secondary);margin-top:2px;">
                       <?= $id_rsv ?>
                     </p>
 
@@ -736,7 +736,7 @@ function listing_img(array $b): string
   </footer>
 
   <script src="../scripts/account.js"></script>
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../popups/auth.js"></script>
   <script>
     const starHints = ['', 'Sangat Buruk', 'Buruk', 'Cukup', 'Bagus', 'Sangat Bagus'];

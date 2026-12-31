@@ -28,7 +28,7 @@
                     <span class="auth-divider-line"></span>
                 </div>
                 <div class="auth-social-icons">
-                    <button type="button" class="auth-social-icon">
+                    <button type="button" class="auth-social-icon" aria-label="Lanjutkan dengan Google" data-google-login>
                         <img src="/teman_singgah/assets/icons/google.svg" alt="Google"
                             style="width:22px;height:22px;" />
                     </button>
@@ -87,7 +87,7 @@
                         <span class="auth-divider-line"></span>
                     </div>
                     <div class="auth-social-icons">
-                        <button type="button" class="auth-social-icon" aria-label="Google"><img src="/teman_singgah/assets/icons/google.svg" alt="Google" style="width:22px;height:22px;" /></button>
+                        <button type="button" class="auth-social-icon" aria-label="Google" data-google-login><img src="/teman_singgah/assets/icons/google.svg" alt="Google" style="width:22px;height:22px;" /></button>
                         <button type="button" class="auth-social-icon" aria-label="Apple"><img
                                 src="/teman_singgah/assets/icons/apple.svg" alt="Apple" style="width:22px;height:22px;" /></button>
                         <button type="button" class="auth-social-icon" aria-label="Facebook"><img
@@ -159,7 +159,7 @@
                         <span class="auth-divider-line"></span>
                     </div>
                     <div class="auth-social-icons">
-                        <button type="button" class="auth-social-icon" aria-label="Google"><img
+                        <button type="button" class="auth-social-icon" aria-label="Google" data-google-login><img
                                 src="/teman_singgah/assets/icons/google.svg" alt="Google" style="width:22px;height:22px;" /></button>
                         <button type="button" class="auth-social-icon" aria-label="Apple"><img
                                 src="/teman_singgah/assets/icons/apple.svg" alt="Apple" style="width:22px;height:22px;" /></button>

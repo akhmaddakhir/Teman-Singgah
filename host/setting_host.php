@@ -1,6 +1,9 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/teman_singgah/auth/guard_host.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/teman_singgah/koneksi.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/teman_singgah/includes/booking_email_notifications.php';
+
+ensureEmailNotificationSchema($koneksi);
 
 $stmt = mysqli_prepare($koneksi, "SELECT * FROM users WHERE user_id = ?");
 mysqli_stmt_bind_param($stmt, "s", $_SESSION['user_id']);
@@ -23,6 +26,11 @@ if (!empty($user['photo'])) {
         $photo_url = '/teman_singgah/assets/uploads/photos/' . htmlspecialchars($user['photo']);
     }
 }
+
+$hostEmailReservationEnabled = (int) ($user['host_email_reservation_enabled'] ?? 1) === 1;
+$hostCheckinReminderEnabled = (int) ($user['host_checkin_reminder_enabled'] ?? 1) === 1;
+$hostGuestMessageEnabled = (int) ($user['host_guest_message_enabled'] ?? 1) === 1;
+$hostReviewNotificationEnabled = (int) ($user['host_review_notification_enabled'] ?? 1) === 1;
 ?>
 <!doctype html>
 <html lang="id">
@@ -33,7 +41,7 @@ if (!empty($user['photo'])) {
     <title>Pengaturan Host | Teman Singgah</title>
     <link rel="icon" href="../assets/logo/logo_temansinggah.svg" />
     <link rel="stylesheet" href="../components/root.css" />
-    <link rel="stylesheet" href="../components/navbar.css" />
+    <link rel="stylesheet" href="../components/navbar.css?v=host-dropdown-20260618" />
     <link rel="stylesheet" href="../components/footer.css" />
     <link rel="stylesheet" href="../popups/auth.css" />
     <link rel="stylesheet" href="account_host.css" />
@@ -174,7 +182,7 @@ if (!empty($user['photo'])) {
                                 <span class="settings-item-sub">Kirim email saat ada reservasi masuk</span>
                             </div>
                             <label class="toggle-switch">
-                                <input type="checkbox" id="toggleEmailBooking" checked />
+                                <input type="checkbox" id="toggleEmailBooking" data-pref="host_email_reservation_enabled" <?= $hostEmailReservationEnabled ? 'checked' : '' ?> />
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
@@ -185,7 +193,7 @@ if (!empty($user['photo'])) {
                                 <span class="settings-item-sub">Notifikasi H-1 sebelum tamu check-in</span>
                             </div>
                             <label class="toggle-switch">
-                                <input type="checkbox" id="toggleCheckinReminder" checked />
+                                <input type="checkbox" id="toggleCheckinReminder" data-pref="host_checkin_reminder_enabled" <?= $hostCheckinReminderEnabled ? 'checked' : '' ?> />
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
@@ -196,7 +204,7 @@ if (!empty($user['photo'])) {
                                 <span class="settings-item-sub">Notifikasi saat ada pesan masuk dari tamu</span>
                             </div>
                             <label class="toggle-switch">
-                                <input type="checkbox" id="toggleMessages" checked />
+                                <input type="checkbox" id="toggleMessages" data-pref="host_guest_message_enabled" <?= $hostGuestMessageEnabled ? 'checked' : '' ?> />
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
@@ -207,7 +215,7 @@ if (!empty($user['photo'])) {
                                 <span class="settings-item-sub">Notifikasi saat tamu memberikan ulasan</span>
                             </div>
                             <label class="toggle-switch">
-                                <input type="checkbox" id="toggleReview" checked />
+                                <input type="checkbox" id="toggleReview" data-pref="host_review_notification_enabled" <?= $hostReviewNotificationEnabled ? 'checked' : '' ?> />
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
@@ -451,7 +459,7 @@ if (!empty($user['photo'])) {
         </div>
     </footer>
 
-    <script src="../components/navbar.js"></script>
+    <script src="../components/navbar.js?v=dropdown-20260622"></script>
     <script src="../popups/auth.js"></script>
     <script src="../user/scripts/settings.js"></script>
     <script>

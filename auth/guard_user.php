@@ -1,7 +1,13 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) session_start();
+require_once __DIR__ . '/../includes/session.php';
 
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'User') {
+if (!isset($_SESSION['role'])) {
+    $requestUri = $_SERVER['REQUEST_URI'] ?? '/teman_singgah/index.php';
+    header('Location: /teman_singgah/index.php?auth=login&redirect=' . urlencode($requestUri));
+    exit;
+}
+
+if ($_SESSION['role'] !== 'User') {
     header('Location: /teman_singgah/index.php');
     exit;
 }

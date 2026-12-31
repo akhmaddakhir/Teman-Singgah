@@ -200,11 +200,11 @@ function fmt($n)
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kalender | Teman Singgah</title>
     <link rel="icon" href="/assets/logo/logo_temansinggah.svg" />
-    <link rel="stylesheet" href="/teman_singgah/components/root.css" />
-    <link rel="stylesheet" href="/teman_singgah/components/navbar.css" />
-    <link rel="stylesheet" href="/teman_singgah/components/footer.css" />
-    <link rel="stylesheet" href="/teman_singgah/popups/auth.css" />
-    <link rel="stylesheet" href="/teman_singgah/host/dashboard/styles/calendar_router.css" />
+    <link rel="stylesheet" href="../../../components/root.css" />
+    <link rel="stylesheet" href="../../../components/navbar.css?v=host-dropdown-20260618" />
+    <link rel="stylesheet" href="../../../components/footer.css" />
+    <link rel="stylesheet" href="../../../popups/auth.css" />
+    <link rel="stylesheet" href="../../../host/dashboard/styles/calendar_router.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -647,9 +647,9 @@ function fmt($n)
                             ? (str_starts_with($item['foto_utama'], 'http')
                                 ? htmlspecialchars($item['foto_utama'])
                                 : '/teman_singgah/assets/uploads/listings/' . htmlspecialchars($item['foto_utama']))
-                            : '/teman_singgah/assets/img/placeholder.jpg'; ?>" class="listing-sidebar-img"
+                            : '/teman_singgah/assets/images/apurva_kempinski_bali.jpg'; ?>" class="listing-sidebar-img"
                             alt="<?php echo htmlspecialchars($item['judul']); ?>"
-                            onerror="this.src='/teman_singgah/assets/img/placeholder.jpg'" />
+                            onerror="this.src='/teman_singgah/assets/images/apurva_kempinski_bali.jpg'" />
                         <span class="listing-sidebar-name"><?php echo htmlspecialchars($item['judul']); ?></span>
                     </div>
                 <?php endforeach; ?>
@@ -725,9 +725,9 @@ function fmt($n)
         };
     </script>
 
-    <script src="/teman_singgah/host/dashboard/scripts/calendar_router.js"></script>
-    <script src="/teman_singgah/components/navbar.js"></script>
-    <script src="/teman_singgah/popups/auth.js"></script>
+    <script src="../../../host/dashboard/scripts/calendar_router.js"></script>
+    <script src="../../../components/navbar.js?v=dropdown-20260622"></script>
+    <script src="../../../popups/auth.js"></script>
 </body>
 
 </html>

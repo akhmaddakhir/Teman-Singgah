@@ -1,8 +1,14 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) session_start();
+require_once __DIR__ . '/../includes/session.php';
 
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'Host') {
-    header('Location: /teman_singgah/index.php');
+if (!isset($_SESSION['role'])) {
+    $requestUri = $_SERVER['REQUEST_URI'] ?? '/teman_singgah/host/dashboard/pages/reservations.php';
+    header('Location: /teman_singgah/index.php?auth=login&redirect=' . urlencode($requestUri));
+    exit;
+}
+
+if ($_SESSION['role'] !== 'Host') {
+    header('Location: /teman_singgah/host/onboarding/pages/about_place.html');
     exit;
 }
 

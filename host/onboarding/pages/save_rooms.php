@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/session.php';
 error_log("save_rooms.php session_id: " . session_id());
 header('Content-Type: application/json');
 

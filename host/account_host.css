@@ -505,6 +505,33 @@
     text-underline-offset: 2px;
 }
 
+.activity-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-primary, var(--_text-primary));
+    margin: 0 0 1rem;
+}
+
+.interests-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.interests-chips-row > span {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    border: 1.5px solid var(--color-border, var(--_border));
+    border-radius: var(--radius-full, var(--_radius-full));
+    background: var(--color-bg-card, var(--_bg-card));
+    color: var(--color-text-primary, var(--_text-primary));
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
 /* ── Quick Actions ────────────────────────────────────────────── */
 .quick-actions {
     display: flex;

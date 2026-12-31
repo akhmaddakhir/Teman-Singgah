@@ -7,13 +7,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jadi Host | Teman Singgah</title>
-  <link rel="icon" href="/teman_singgah/assets/logo/logo_temansinggah.svg" />
+  <link rel="icon" href="../../assets/logo/logo_temansinggah.svg" />
 
-  <link rel="stylesheet" href="/teman_singgah/components/root.css" />
-  <link rel="stylesheet" href="/teman_singgah/components/navbar.css" />
-  <link rel="stylesheet" href="/teman_singgah/components/footer.css" />
-  <link rel="stylesheet" href="/teman_singgah/popups/auth.css" />
-  <link rel="stylesheet" href="/teman_singgah/user/styles/become_host.css" />
+  <link rel="stylesheet" href="../../components/root.css" />
+  <link rel="stylesheet" href="../../components/navbar.css" />
+  <link rel="stylesheet" href="../../components/footer.css" />
+  <link rel="stylesheet" href="../../popups/auth.css" />
+  <link rel="stylesheet" href="../../user/styles/become_host.css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -64,7 +64,7 @@
         <h1 class="hero-title">Jadi Host di Teman Singgah</h1>
         <p class="hero-subtitle">Daftarkan propertimu — gratis, mudah, dan mulai terima tamu dalam 24 jam.</p>
         <div class="hero-buttons">
-          <a href="/teman_singgah/host/onboarding/pages/about_place.html">
+          <a href="/teman_singgah/host/onboarding/pages/save_exit.php">
             <button class="hero-button primary-button"><i class="ph-bold ph-plus-circle"></i> Daftarkan
               Properti</button>
           </a>
@@ -275,7 +275,7 @@
             mulai menerima tamu dalam 24 jam.</p>
         </div>
         <div class="invite-actions">
-          <a href="/teman_singgah/host/onboarding/pages/about_place.html">
+          <a href="/teman_singgah/host/onboarding/pages/save_exit.php">
             <button class="invite-button primary"><i class="ph-bold ph-plus-circle"></i> Daftar & Mulai Gratis</button>
           </a>
           <a href="#benefitSection">
@@ -333,9 +333,9 @@
 
   <?php include '../../popups/auth_overlay.php'; ?>
 
-  <script src="/teman_singgah/user/scripts/become_host.js"></script>
-  <script src="/teman_singgah/components/navbar.js"></script>
-  <script src="/teman_singgah/popups/auth.js"></script>
+  <script src="../../user/scripts/become_host.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
+  <script src="../../popups/auth.js"></script>
 </body>
 
 </html>

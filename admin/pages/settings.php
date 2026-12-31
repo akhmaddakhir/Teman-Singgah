@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 require_once '../../koneksi.php';
 
 if (!isset($_SESSION['id']) || $_SESSION['role'] !== 'Admin') {
@@ -69,9 +69,9 @@ function cfgOn(string $key): bool {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pengaturan | Admin Teman Singgah</title>
-  <link rel="icon" href="/teman_singgah/assets/logo/logo_temansinggah.svg" />
-  <link rel="stylesheet" href="/teman_singgah/components/root.css" />
-  <link rel="stylesheet" href="/teman_singgah/admin/dashboard.css" />
+  <link rel="icon" href="../../assets/logo/logo_temansinggah.svg" />
+  <link rel="stylesheet" href="../../components/root.css" />
+  <link rel="stylesheet" href="../../admin/dashboard.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -242,7 +242,7 @@ function cfgOn(string $key): bool {
 
 <div class="toast" id="toast"></div>
 
-<script src="/teman_singgah/admin/dashboard.js"></script>
+<script src="../../admin/dashboard.js"></script>
 <script>
 // Toggle switch
 document.querySelectorAll('.toggle-switch').forEach(el => {

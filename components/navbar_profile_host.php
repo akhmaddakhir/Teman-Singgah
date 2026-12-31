@@ -18,33 +18,33 @@
         </button>
 
         <div class="host-profile-dropdown" id="hostProfileDropdown">
-            <div class="hpd-header">
-                <div class="hpd-avatar">
-                    <?php if ($userPhoto): ?>
-                        <img src="<?= htmlspecialchars($userPhoto) ?>" alt="Foto" />
-                    <?php else: ?>
-                        <?= htmlspecialchars($userInitial) ?>
-                    <?php endif; ?>
-                </div>
-                <div class="hpd-info">
-                    <span class="hpd-name"><?= htmlspecialchars($userName) ?></span>
-                    <span class="hpd-role">Host</span>
-                </div>
-            </div>
-            <div class="hpd-divider"></div>
-            <a href="/teman_singgah/host/account_host.php" class="hpd-item">
-                <i class="ph-bold ph-user-circle"></i> Profil Saya
+            <a href="/teman_singgah/host/account_host.php" class="dropdown-option">
+                <i class="ph-bold ph-user"></i>Profil
             </a>
-            <a href="/teman_singgah/host/dashboard/pages/listing.php" class="hpd-item">
-                <i class="ph-bold ph-house-line"></i> Listing Saya
+            <a href="/teman_singgah/user/pages/messages.html" class="dropdown-option">
+                <i class="ph-bold ph-chat-circle-text"></i>Pesan
             </a>
-            <a href="/teman_singgah/host/dashboard/pages/reservations.php" class="hpd-item">
-                <i class="ph-bold ph-calendar-check"></i> Reservasi
+            <a href="/teman_singgah/host/onboarding/pages/save_exit.php?new=1" class="dropdown-option">
+                <i class="ph-bold ph-plus-circle"></i>Tambahkan Listing Baru
             </a>
-            <div class="hpd-divider"></div>
-            <a href="/teman_singgah/auth/proses_logout.php" class="hpd-item hpd-logout">
-                <i class="ph-bold ph-sign-out"></i> Keluar
+            <div class="dropdown-divider"></div>
+            <a href="/teman_singgah/user/pages/notifications.php" class="dropdown-option">
+                <i class="ph-bold ph-bell"></i>Notifikasi
+            </a>
+            <a href="/teman_singgah/host/setting_host.php" class="dropdown-option">
+                <i class="ph-bold ph-gear"></i>Pengaturan Akun
+            </a>
+            <a href="#" class="dropdown-option" data-action="language">
+                <i class="ph-bold ph-globe"></i>Bahasa dan Mata Uang
+            </a>
+            <a href="" class="dropdown-option">
+                <i class="ph-bold ph-question"></i>Pusat Bantuan
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="/teman_singgah/auth/proses_logout.php" class="dropdown-option dropdown-option-danger">
+                <i class="ph-bold ph-sign-out"></i>Keluar
             </a>
         </div>
     </div>
+    <div id="languagePopup"></div>
 </div>

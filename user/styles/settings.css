@@ -356,3 +356,7 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+.settings-toast.error {
+  background: var(--color-error);
+}

@@ -8,17 +8,28 @@ const icon             = listToggleButton?.querySelector("i");
 
 const listView = document.querySelector(".list-view");
 const gridView = document.querySelector(".grid-view");
+const VIEW_STORAGE_KEY = "temanSinggah.hostListingView";
 
-/* ── Toggle list ↔ grid ── */
-listToggleButton?.addEventListener("click", () => {
-  const isGrid = listToggleButton.classList.toggle("active");
+function applyListingView(view) {
+  const isGrid = view === "grid";
 
-  listView.style.display = isGrid ? "none" : "";
-  gridView.style.display = isGrid ? ""    : "none";
+  listToggleButton?.classList.toggle("active", isGrid);
+
+  if (listView) listView.style.display = isGrid ? "none" : "";
+  if (gridView) gridView.style.display = isGrid ? "" : "none";
 
   if (icon) {
     icon.className = isGrid ? "ph-bold ph-squares-four" : "ph-bold ph-rows";
   }
+}
+
+applyListingView(localStorage.getItem(VIEW_STORAGE_KEY) === "grid" ? "grid" : "list");
+
+/* ── Toggle list ↔ grid ── */
+listToggleButton?.addEventListener("click", () => {
+  const nextView = listToggleButton.classList.contains("active") ? "list" : "grid";
+  localStorage.setItem(VIEW_STORAGE_KEY, nextView);
+  applyListingView(nextView);
 });
 
 /* ── List view: klik baris → navigasi (kecuali kolom aksi) ── */

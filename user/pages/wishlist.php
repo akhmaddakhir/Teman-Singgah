@@ -1,6 +1,6 @@
 <?php
 // user/pages/wishlist.php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include '../../koneksi.php';
 
 $isLoggedIn  = isset($_SESSION['id']);
@@ -366,8 +366,8 @@ if ($isLoggedIn) {
     });
   </script>
 
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../popups/auth.js"></script>
-  <script src="../../components/wishlist.js"></script>
+  <script src="../scripts/wishlist.js"></script>
 </body>
 </html>

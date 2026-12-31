@@ -113,7 +113,7 @@ $editHref = 'listing_edit.php?id=' . $listingId;
     <title><?= htmlspecialchars($listing['judul']) ?> — Detail Listing</title>
     <link rel="icon" href="../../../assets/logo/logo_temansinggah.svg" />
     <link rel="stylesheet" href="../../../components/root.css" />
-    <link rel="stylesheet" href="../../../components/navbar.css" />
+    <link rel="stylesheet" href="../../../components/navbar.css?v=host-dropdown-20260618" />
     <link rel="stylesheet" href="../../../components/footer.css" />
     <link rel="stylesheet" href="../../../popups/auth.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1235,7 +1235,7 @@ $editHref = 'listing_edit.php?id=' . $listingId;
 
     <div class="ts-toast" id="tsToast"></div>
 
-    <script src="../../../components/navbar.js"></script>
+    <script src="../../../components/navbar.js?v=dropdown-20260622"></script>
     <script src="../../../popups/auth.js"></script>
     <script>
         function openDeleteModal(id, judul, status) {

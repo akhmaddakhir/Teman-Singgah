@@ -115,7 +115,7 @@ function badgeInfo(string $g): array
   <title>Reservasi | Teman Singgah</title>
   <link rel="icon" href="../../../assets/logo/logo_temansinggah.svg" />
   <link rel="stylesheet" href="../../../components/root.css" />
-  <link rel="stylesheet" href="../../../components/navbar.css" />
+  <link rel="stylesheet" href="../../../components/navbar.css?v=host-dropdown-20260618" />
   <link rel="stylesheet" href="../../../components/footer.css" />
   <link rel="stylesheet" href="../../../popups/auth.css" />
   <link rel="stylesheet" href="../styles/reservations.css" />
@@ -456,7 +456,7 @@ function badgeInfo(string $g): array
   </footer>
 
   <script src="../scripts/reservations.js"></script>
-  <script src="../../../components/navbar.js"></script>
+  <script src="../../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../../popups/auth.js"></script>
 </body>
 

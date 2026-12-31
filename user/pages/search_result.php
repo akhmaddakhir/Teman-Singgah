@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 include "../../koneksi.php";
 
 $isLoggedIn = isset($_SESSION['nama']);
@@ -99,11 +99,11 @@ if ($stmt) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hasil Pencarian<?= $keyword ? ' · ' . htmlspecialchars($keyword) : '' ?> | Teman Singgah</title>
   <link rel="icon" href="../../assets/logo/logo_temansinggah.svg" />
-  <link rel="stylesheet" href="../../components/root.css" />
-  <link rel="stylesheet" href="../../components/navbar.css" />
+  <link rel="stylesheet" href="../../components/root.css?v=layout-20260618" />
+  <link rel="stylesheet" href="../../components/navbar.css?v=layout-20260618" />
   <link rel="stylesheet" href="../../components/footer.css" />
   <link rel="stylesheet" href="../../popups/auth.css" />
-  <link rel="stylesheet" href="../styles/search_result.css" />
+  <link rel="stylesheet" href="../styles/search_result.css?v=searchbar-20260618c" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -162,9 +162,12 @@ if ($stmt) {
       <div class="filter-bar">
 
         <div class="filter-segment" id="segDest" style="flex:1.3" onclick="filterToggleDD('ddDest',event)">
-          <span class="filter-segment-label">Destinasi</span>
-          <input type="text" name="q" id="filterDestInput" class="filter-segment-input"
-            placeholder="Kota atau penginapan" value="<?= htmlspecialchars($keyword) ?>" autocomplete="off" />
+          <i class="ph-bold ph-map-pin filter-segment-icon"></i>
+          <div class="filter-segment-text">
+            <span class="filter-segment-label">Destinasi</span>
+            <input type="text" name="q" id="filterDestInput" class="filter-segment-input"
+              placeholder="Kota atau penginapan" value="<?= htmlspecialchars($keyword) ?>" autocomplete="off" />
+          </div>
           <div class="filter-dropdown" id="ddDest" onclick="event.stopPropagation()">
             <p class="filter-dropdown-title">Populer</p>
             <div class="filter-dest-item" onclick="filterPickDest('Bali')"><i class="ph-bold ph-map-pin"></i>Bali</div>
@@ -182,8 +185,11 @@ if ($stmt) {
         <div class="filter-divider"></div>
 
         <div class="filter-segment" id="segPrice" onclick="filterToggleDD('ddPrice',event)" style="flex:1.2">
-          <span class="filter-segment-label">Harga / malam</span>
-          <span class="filter-segment-value muted" id="filterPriceVal">Semua harga</span>
+          <i class="ph-bold ph-tag filter-segment-icon"></i>
+          <div class="filter-segment-text">
+            <span class="filter-segment-label">Harga / malam</span>
+            <span class="filter-segment-value muted" id="filterPriceVal">Semua harga</span>
+          </div>
           <input type="hidden" name="harga_min" id="filterHargaMin" value="<?= $harga_min ?: '' ?>" />
           <input type="hidden" name="harga_max" id="filterHargaMax" value="<?= $harga_max ?: '' ?>" />
           <div class="filter-dropdown" id="ddPrice" onclick="event.stopPropagation()">
@@ -219,15 +225,18 @@ if ($stmt) {
         <div class="filter-divider"></div>
 
         <div class="filter-segment" id="segSort" onclick="filterToggleDD('ddSort',event)" style="flex:1">
-          <span class="filter-segment-label">Urutkan</span>
-          <span class="filter-segment-value" id="filterSortVal">
-            <?= match ($sort) {
-              'rating' => 'Rating tertinggi',
-              'harga_asc' => 'Harga terendah',
-              'harga_desc' => 'Harga tertinggi',
-              default => 'Relevan'
-            } ?>
-          </span>
+          <i class="ph-bold ph-sliders-horizontal filter-segment-icon"></i>
+          <div class="filter-segment-text">
+            <span class="filter-segment-label">Urutkan</span>
+            <span class="filter-segment-value" id="filterSortVal">
+              <?= match ($sort) {
+                'rating' => 'Rating tertinggi',
+                'harga_asc' => 'Harga terendah',
+                'harga_desc' => 'Harga tertinggi',
+                default => 'Relevan'
+              } ?>
+            </span>
+          </div>
           <input type="hidden" name="sort" id="filterSortInput" value="<?= htmlspecialchars($sort) ?>" />
           <div class="filter-dropdown" id="ddSort" style="min-width:200px;left:auto;right:0;"
             onclick="event.stopPropagation()">
@@ -556,7 +565,7 @@ if ($stmt) {
   </script>
 
   <script src="../scripts/search_result.js"></script>
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="../../popups/auth.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../scripts/wishlist.js"></script>

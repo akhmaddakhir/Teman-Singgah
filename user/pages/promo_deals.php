@@ -74,12 +74,12 @@ function foto_url(?string $f): string
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Promo & Deals | Teman Singgah</title>
-  <link rel="icon" href="/teman_singgah/assets/logo/logo_temansinggah.svg" />
-  <link rel="stylesheet" href="/teman_singgah/components/root.css" />
-  <link rel="stylesheet" href="/teman_singgah/components/navbar.css" />
-  <link rel="stylesheet" href="/teman_singgah/components/footer.css" />
-  <link rel="stylesheet" href="/teman_singgah/popups/auth.css" />
-  <link rel="stylesheet" href="/teman_singgah/user/styles/promo_deals.css" />
+  <link rel="icon" href="../../assets/logo/logo_temansinggah.svg" />
+  <link rel="stylesheet" href="../../components/root.css" />
+  <link rel="stylesheet" href="../../components/navbar.css" />
+  <link rel="stylesheet" href="../../components/footer.css" />
+  <link rel="stylesheet" href="../../popups/auth.css" />
+  <link rel="stylesheet" href="../../user/styles/promo_deals.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -240,7 +240,7 @@ function foto_url(?string $f): string
               </div>
               <p class="voucher-title"><?= htmlspecialchars($gp['judul']) ?></p>
               <?php if ($gp['deskripsi']): ?>
-                <p style="font-size:12px;color:#888;margin:2px 0 6px"><?= htmlspecialchars($gp['deskripsi']) ?></p>
+                <p style="font-size:12px;color:var(--color-text-secondary);margin:2px 0 6px"><?= htmlspecialchars($gp['deskripsi']) ?></p>
               <?php endif; ?>
               <div class="voucher-validity"><i class="ph-bold ph-clock"></i> Berlaku hingga <?= $tgl ?></div>
               <?php if ($sisa !== null): ?>
@@ -352,9 +352,9 @@ function foto_url(?string $f): string
   </footer>
 
   <?php include '../../popups/auth_overlay.php'; ?>
-  <script src="/teman_singgah/user/scripts/promo_deals.js"></script>
-  <script src="/teman_singgah/components/navbar.js"></script>
-  <script src="/teman_singgah/popups/auth.js"></script>
+  <script src="../../user/scripts/promo_deals.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
+  <script src="../../popups/auth.js"></script>
   <script>
     document.querySelectorAll('.copy-button[data-code]').forEach(btn => {
       btn.addEventListener('click', e => {

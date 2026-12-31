@@ -138,8 +138,8 @@ $netEarning = $r['total_harga'] - $serviceFee;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><?= $bookingCode ?> | Teman Singgah</title>
     <link rel="icon" href="../../../assets/logo/logo_temansinggah.svg" />
-    <link rel="stylesheet" href="../../../components/root.css" />
-    <link rel="stylesheet" href="../../../components/navbar.css" />
+    <link rel="stylesheet" href="../../../components/root.css?v=layout-20260618" />
+    <link rel="stylesheet" href="../../../components/navbar.css?v=host-dropdown-20260618" />
     <link rel="stylesheet" href="../../../components/footer.css" />
     <link rel="stylesheet" href="../../../popups/auth.css" />
     <link rel="stylesheet" href="../styles/reservations.css" />
@@ -156,29 +156,35 @@ $netEarning = $r['total_harga'] - $serviceFee;
         }
 
         .rsv-wrap {
-            max-width: var(--container-xl, 1200px);
+            max-width: var(--container-xl);
             margin: 0 auto;
-            margin-top: 100px;
-            padding: 0 var(--space-24, 24px) 96px;
+            margin-top: 112px;
+            padding: 0 var(--space-24) var(--space-80);
         }
 
         /* Breadcrumb */
         .breadcrumb {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 0.85rem;
-            color: var(--color-text-secondary, #6b7280);
-            margin-bottom: 20px;
+            gap: var(--space-8);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-24);
         }
 
         .breadcrumb a {
-            color: var(--color-primary, #2563eb);
+            color: var(--color-primary);
             text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-6);
+            transition: color var(--transition-fast);
         }
 
         .breadcrumb a:hover {
-            text-decoration: underline;
+            color: var(--color-primary-hover);
+            text-decoration: none;
         }
 
         /* Hero banner */
@@ -186,9 +192,10 @@ $netEarning = $r['total_harga'] - $serviceFee;
             position: relative;
             width: 100%;
             height: 320px;
-            border-radius: 24px;
+            border-radius: var(--radius-3xl);
             overflow: hidden;
-            margin-bottom: 32px;
+            margin-bottom: var(--space-32);
+            box-shadow: var(--shadow-card);
         }
 
         .rsv-banner img {
@@ -200,119 +207,124 @@ $netEarning = $r['total_harga'] - $serviceFee;
         .rsv-banner-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top, rgba(0, 0, 0, .6) 0%, transparent 55%);
+            background: linear-gradient(to top, rgba(26, 10, 0, .64) 0%, rgba(26, 10, 0, .16) 58%, transparent 100%);
         }
 
         .rsv-banner-content {
             position: absolute;
-            bottom: 24px;
-            left: 28px;
-            right: 28px;
+            bottom: var(--space-24);
+            left: var(--space-32);
+            right: var(--space-32);
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
-            gap: 16px;
+            gap: var(--space-16);
         }
 
         .rsv-banner-title {
-            color: #fff;
-            font-size: 1.6rem;
-            font-weight: 700;
+            color: var(--color-text-inverse);
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
             line-height: 1.25;
         }
 
         .rsv-banner-sub {
-            color: rgba(255, 255, 255, .8);
-            font-size: 0.875rem;
-            margin-top: 4px;
+            color: rgba(255, 255, 255, .86);
+            font-size: var(--text-sm);
+            margin-top: var(--space-4);
         }
 
         /* Badge */
         .rsv-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 7px 16px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            gap: var(--space-8);
+            padding: var(--space-8) var(--space-16);
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
             white-space: nowrap;
             flex-shrink: 0;
         }
 
         .rsv-badge .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-full);
+        }
+
+        .rsv-badge.compact {
+            padding: var(--space-4) var(--space-12);
+            font-size: var(--text-xs);
         }
 
         .badge-upcoming {
-            background: #eff6ff;
-            color: #1d4ed8;
+            background: var(--color-info-light);
+            color: var(--color-info);
         }
 
         .badge-upcoming .dot {
-            background: #1d4ed8;
+            background: var(--color-info);
         }
 
         .badge-ongoing {
-            background: #f0fdf4;
-            color: #15803d;
+            background: var(--color-warning-light);
+            color: var(--color-warning);
         }
 
         .badge-ongoing .dot {
-            background: #15803d;
+            background: var(--color-warning);
         }
 
         .badge-completed {
-            background: #f5f5f5;
-            color: #555;
+            background: var(--color-success-light);
+            color: var(--color-success);
         }
 
         .badge-completed .dot {
-            background: #888;
+            background: var(--color-success);
         }
 
         .badge-cancelled {
-            background: #fff1f2;
-            color: #be123c;
+            background: var(--color-error-light);
+            color: var(--color-error);
         }
 
         .badge-cancelled .dot {
-            background: #be123c;
+            background: var(--color-error);
         }
 
         /* Highlight row */
         .highlight-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 28px;
+            gap: var(--space-8);
+            margin-bottom: var(--space-32);
         }
 
         .highlight-badge {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 8px 14px;
-            background: #fff;
-            border: 1px solid var(--color-border-subtle, #e5e7eb);
-            border-radius: 12px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--color-text-primary, #111827);
+            gap: var(--space-6);
+            padding: var(--space-8) var(--space-14);
+            background: var(--color-bg-section);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            color: var(--color-text-secondary);
         }
 
         .highlight-badge i {
-            color: var(--color-primary, #2563eb);
-            font-size: 1rem;
+            color: var(--color-primary);
+            font-size: var(--text-base);
         }
 
         /* Main grid */
         .rsv-grid {
             display: grid;
-            grid-template-columns: 1fr 340px;
-            gap: 28px;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: var(--space-24);
             align-items: start;
         }
 
@@ -324,11 +336,12 @@ $netEarning = $r['total_harga'] - $serviceFee;
 
         /* Card */
         .rsv-card {
-            background: #fff;
-            border: 1px solid var(--color-border-subtle, #e5e7eb);
-            border-radius: 20px;
-            padding: 24px;
-            margin-bottom: 20px;
+            background: var(--color-bg-card);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-3xl);
+            box-shadow: var(--shadow-card);
+            padding: var(--space-24);
+            margin-bottom: var(--space-20);
         }
 
         .rsv-card:last-child {
@@ -336,29 +349,29 @@ $netEarning = $r['total_harga'] - $serviceFee;
         }
 
         .rsv-card-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--color-text-primary, #111827);
-            margin: 0 0 18px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--color-border-subtle, #f0f0f0);
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            color: var(--color-text-primary);
+            margin: 0 0 var(--space-20);
+            padding-bottom: var(--space-16);
+            border-bottom: 1.5px solid var(--color-border-subtle);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-8);
         }
 
         .rsv-card-title i {
-            color: var(--color-primary, #2563eb);
-            font-size: 1.1rem;
+            color: var(--color-primary);
+            font-size: var(--text-xl);
         }
 
         /* Info rows */
         .info-row {
             display: flex;
             align-items: flex-start;
-            gap: 12px;
-            padding: 11px 0;
-            border-bottom: 1px solid #f5f5f5;
+            gap: var(--space-12);
+            padding: var(--space-14) 0;
+            border-bottom: 1.5px solid var(--color-border-subtle);
         }
 
         .info-row:last-child {
@@ -368,15 +381,15 @@ $netEarning = $r['total_harga'] - $serviceFee;
 
         .info-icon {
             flex-shrink: 0;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: #f0f4ff;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-xl);
+            background: var(--color-primary-light);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--color-primary, #2563eb);
-            font-size: 1rem;
+            color: var(--color-primary);
+            font-size: var(--text-lg);
         }
 
         .info-body {
@@ -384,36 +397,36 @@ $netEarning = $r['total_harga'] - $serviceFee;
         }
 
         .info-label {
-            font-size: 0.72rem;
-            color: #9ca3af;
-            font-weight: 600;
+            font-size: var(--text-xs);
+            color: var(--color-text-secondary);
+            font-weight: var(--font-semibold);
             text-transform: uppercase;
-            letter-spacing: .04em;
-            margin-bottom: 2px;
+            letter-spacing: var(--space-letter);
+            margin-bottom: var(--space-4);
         }
 
         .info-value {
-            font-size: 0.9rem;
-            color: #111827;
-            font-weight: 500;
+            font-size: var(--text-sm);
+            color: var(--color-text-primary);
+            font-weight: var(--font-medium);
         }
 
         .stay-timeline-wrap {
-            margin: 4px 0 16px;
+            margin: var(--space-4) 0 var(--space-20);
         }
 
         .stay-labels {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 6px;
+            margin-bottom: var(--space-8);
         }
 
         .stay-node-label {
-            font-size: 0.68rem;
-            font-weight: 700;
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
             text-transform: uppercase;
-            letter-spacing: .07em;
-            color: #9ca3af;
+            letter-spacing: var(--space-letter);
+            color: var(--color-text-secondary);
         }
 
         .stay-timeline {
@@ -423,11 +436,15 @@ $netEarning = $r['total_harga'] - $serviceFee;
         }
 
         .stay-node-date {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #111827;
+            font-size: var(--text-base);
+            font-weight: var(--font-bold);
+            color: var(--color-text-primary);
             white-space: nowrap;
             flex-shrink: 0;
+        }
+
+        .stay-node-date.end {
+            text-align: right;
         }
 
         .stay-divider {
@@ -435,14 +452,14 @@ $netEarning = $r['total_harga'] - $serviceFee;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            padding: 0 40px;
+            gap: var(--space-6);
+            padding: 0 var(--space-40);
         }
 
         .stay-line {
             width: 100%;
             height: 2px;
-            background: #e5e7eb;
+            background: var(--color-border-subtle);
             position: relative;
         }
 
@@ -453,8 +470,8 @@ $netEarning = $r['total_harga'] - $serviceFee;
             top: 50%;
             width: 8px;
             height: 8px;
-            border-radius: 50%;
-            background: var(--color-primary, #2563eb);
+            border-radius: var(--radius-full);
+            background: var(--color-primary);
             transform: translateY(-50%);
         }
 
@@ -467,44 +484,56 @@ $netEarning = $r['total_harga'] - $serviceFee;
         }
 
         .stay-caption {
-            font-size: 0.75rem;
-            color: #9ca3af;
+            font-size: var(--text-xs);
+            color: var(--color-text-secondary);
             white-space: nowrap;
-            font-weight: 600;
+            font-weight: var(--font-semibold);
         }
 
         /* Guest card */
         .guest-header {
             display: flex;
             align-items: center;
-            gap: 14px;
-            margin-bottom: 18px;
+            gap: var(--space-14);
+            margin-bottom: var(--space-20);
         }
 
         .guest-avatar {
             width: 52px;
             height: 52px;
-            border-radius: 50%;
-            background: var(--color-primary, #2563eb);
-            color: #fff;
-            font-weight: 700;
-            font-size: 1.1rem;
+            border-radius: var(--radius-full);
+            background: var(--color-primary);
+            color: var(--color-text-inverse);
+            font-weight: var(--font-bold);
+            font-size: var(--text-lg);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }
 
+        .guest-avatar.has-photo {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .guest-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius-full);
+        }
+
         .guest-name {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #111827;
+            font-size: var(--text-base);
+            font-weight: var(--font-bold);
+            color: var(--color-text-primary);
         }
 
         .guest-sub {
-            font-size: 0.8rem;
-            color: #9ca3af;
-            margin-top: 2px;
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            margin-top: var(--space-2);
         }
 
         /* Price rows */
@@ -512,106 +541,121 @@ $netEarning = $r['total_harga'] - $serviceFee;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 0;
-            font-size: 0.875rem;
-            border-bottom: 1px solid #f5f5f5;
+            padding: var(--space-12) 0;
+            font-size: var(--text-sm);
+            border-top: 1.5px solid var(--color-border-subtle);
         }
 
-        .price-row:last-child {
-            border-bottom: none;
+        .price-row:first-of-type {
+            border-top: none;
         }
 
         .price-row.total {
-            font-weight: 700;
-            font-size: 1rem;
-            padding-top: 14px;
-            margin-top: 4px;
-            border-top: 2px solid #111827;
-            border-bottom: none;
+            font-weight: var(--font-bold);
+            font-size: var(--text-base);
+            padding-top: var(--space-16);
+            margin-top: var(--space-4);
+            border-top: 1.5px solid var(--color-border-strong);
         }
 
         .price-label {
-            color: #6b7280;
+            color: var(--color-text-secondary);
         }
 
         .price-row.total .price-label {
-            color: #111827;
+            color: var(--color-text-primary);
         }
 
         .price-minus {
-            color: #ef4444;
+            color: var(--color-error);
         }
 
         .price-earn {
-            color: #16a34a;
-            font-weight: 700;
+            color: var(--color-success);
+            font-weight: var(--font-bold);
         }
 
         .sidebar-sticky {
             position: sticky;
-            top: 100px;
+            top: 112px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: var(--space-20);
         }
 
         .sidebar-card {
-            background: #fff;
-            border: 1px solid var(--color-border-subtle, #e5e7eb);
-            border-radius: 20px;
-            padding: 24px;
+            background: var(--color-bg-card);
+            border: 1.5px solid var(--color-border-subtle);
+            border-radius: var(--radius-3xl);
+            box-shadow: var(--shadow-card);
+            padding: var(--space-24);
+        }
+
+        .sidebar-card.spaced {
+            margin-bottom: var(--space-20);
         }
 
         .sidebar-title {
-            font-size: 0.75rem;
-            font-weight: 700;
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
             text-transform: uppercase;
-            letter-spacing: .05em;
-            color: #9ca3af;
-            margin-bottom: 14px;
+            letter-spacing: var(--space-letter);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-16);
         }
 
         .sidebar-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.875rem;
-            padding: 9px 0;
-            border-bottom: 1px solid #f5f5f5;
-            color: #6b7280;
+            font-size: var(--text-sm);
+            padding: var(--space-10) 0;
+            border-bottom: 1.5px solid var(--color-border-subtle);
+            color: var(--color-text-secondary);
         }
 
         .sidebar-row:last-child {
             border-bottom: none;
         }
 
+        .sidebar-row i {
+            margin-right: var(--space-6);
+            color: var(--color-primary);
+        }
+
         .sidebar-row strong {
-            color: #111827;
-            font-weight: 600;
+            color: var(--color-text-primary);
+            font-weight: var(--font-semibold);
+        }
+
+        .guest-email-value {
+            max-width: 160px;
+            text-align: right;
+            word-break: break-all;
         }
 
         .sidebar-divider {
             border: none;
-            border-top: 1px solid #e5e7eb;
-            margin: 16px 0;
+            border-top: 1.5px solid var(--color-border-subtle);
+            margin: var(--space-16) 0;
         }
 
         /* Buttons */
         .btn-block {
             width: 100%;
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 0.875rem;
-            font-weight: 600;
+            padding: var(--space-12) var(--space-16);
+            border-radius: var(--radius-xl);
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: var(--space-8);
             text-decoration: none;
-            transition: opacity .18s, background .18s;
-            margin-bottom: 10px;
+            transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+            margin-bottom: var(--space-10);
         }
 
         .btn-block:last-child {
@@ -619,48 +663,58 @@ $netEarning = $r['total_harga'] - $serviceFee;
         }
 
         .btn-block:active {
-            opacity: .85;
+            transform: scale(0.99);
         }
 
         .btn-blue {
-            background: var(--color-primary, #2563eb);
-            color: #fff;
+            background: var(--color-primary);
+            color: var(--color-text-inverse);
         }
 
         .btn-blue:hover {
-            opacity: .88;
+            background: var(--color-primary-hover);
+        }
+
+        .btn-blue:active {
+            background: var(--color-primary-active);
         }
 
         .btn-gray {
-            background: #f3f4f6;
-            color: #111827;
+            background: var(--color-bg-card);
+            color: var(--color-text-primary);
+            border: 1.5px solid var(--color-border);
         }
 
         .btn-gray:hover {
-            background: #e5e7eb;
+            background: var(--color-bg-section);
+            border-color: var(--color-border-strong);
+        }
+
+        .btn-gray:active {
+            background: var(--color-bg-skeleton);
         }
 
         /* Cancel box */
         .cancel-box {
-            background: #fff1f2;
-            border: 1px solid #fecdd3;
-            border-radius: 12px;
-            padding: 16px;
+            background: var(--color-error-light);
+            border: 1.5px solid var(--color-error);
+            border-radius: var(--radius-xl);
+            padding: var(--space-16);
         }
 
         .cancel-box-head {
             display: flex;
             align-items: center;
-            gap: 7px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #be123c;
-            margin-bottom: 8px;
+            gap: var(--space-8);
+            font-size: var(--text-sm);
+            font-weight: var(--font-bold);
+            color: var(--color-error);
+            margin-bottom: var(--space-8);
         }
 
         .cancel-box-text {
-            font-size: 0.875rem;
-            color: #6b7280;
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
             line-height: 1.6;
         }
 
@@ -758,7 +812,7 @@ $netEarning = $r['total_harga'] - $serviceFee;
                                 <div class="stay-line"></div>
                                 <div class="stay-caption"><?= $malam ?> malam</div>
                             </div>
-                            <div class="stay-node-date" style="text-align:right"><?= fmtDateShort($r['checkout']) ?>
+                            <div class="stay-node-date end"><?= fmtDateShort($r['checkout']) ?>
                             </div>
                         </div>
                     </div>
@@ -800,7 +854,7 @@ $netEarning = $r['total_harga'] - $serviceFee;
                         <div class="info-body">
                             <div class="info-label">Status</div>
                             <div class="info-value">
-                                <span class="rsv-badge <?= $badge['cls'] ?>" style="font-size:.75rem;padding:4px 12px;">
+                                <span class="rsv-badge compact <?= $badge['cls'] ?>">
                                     <span class="dot"></span><?= $badge['label'] ?>
                                 </span>
                             </div>
@@ -827,13 +881,12 @@ $netEarning = $r['total_harga'] - $serviceFee;
             <div>
 
                 <!-- Tamu -->
-                <div class="sidebar-card" style="margin-bottom:20px;">
+                <div class="sidebar-card spaced">
                     <p class="sidebar-title">Informasi Tamu</p>
                     <div class="guest-header">
                         <?php if ($hasGuestPhoto): ?>
-                            <div class="guest-avatar" style="padding:0;overflow:hidden;">
-                                <img src="<?= htmlspecialchars($guestPhotoPath) ?>"
-                                    style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+                            <div class="guest-avatar has-photo">
+                                <img src="<?= htmlspecialchars($guestPhotoPath) ?>" class="guest-photo" />
                             </div>
                         <?php else: ?>
                             <div class="guest-avatar"><?= htmlspecialchars($init) ?></div>
@@ -845,21 +898,20 @@ $netEarning = $r['total_harga'] - $serviceFee;
                     </div>
                     <?php if (!empty($r['guest_email'])): ?>
                         <div class="sidebar-row">
-                            <span><i class="ph-bold ph-envelope" style="margin-right:4px;"></i>Email</span>
-                            <strong
-                                style="font-size:.8rem;max-width:160px;text-align:right;word-break:break-all;"><?= htmlspecialchars($r['guest_email']) ?></strong>
+                            <span><i class="ph-bold ph-envelope"></i>Email</span>
+                            <strong class="guest-email-value"><?= htmlspecialchars($r['guest_email']) ?></strong>
                         </div>
                     <?php endif; ?>
                     <?php if (!empty($r['guest_phone'])): ?>
                         <div class="sidebar-row">
-                            <span><i class="ph-bold ph-phone" style="margin-right:6px;color:#2563eb"></i>Nomor HP</span>
+                            <span><i class="ph-bold ph-phone"></i>Nomor HP</span>
                             <strong><?= htmlspecialchars($r['guest_phone']) ?></strong>
                         </div>
                     <?php endif; ?>
                 </div>
 
                 <!-- Pendapatan -->
-                <div class="sidebar-card" style="margin-bottom:20px;">
+                <div class="sidebar-card spaced">
                     <p class="sidebar-title">Rincian Pendapatan</p>
                     <div class="price-row">
                         <span class="price-label"><?= fmtRupiah($nightlyRate) ?> × <?= $malam ?> malam</span>
@@ -950,7 +1002,7 @@ $netEarning = $r['total_harga'] - $serviceFee;
         </div>
     </footer>
 
-    <script src="../../../components/navbar.js"></script>
+    <script src="../../../components/navbar.js?v=dropdown-20260622"></script>
     <script src="../../../popups/auth.js"></script>
 
     <?php if ($r['status_group'] === 'cancelled' && str_contains($_SERVER['REQUEST_URI'], '#cancel-reason')): ?>

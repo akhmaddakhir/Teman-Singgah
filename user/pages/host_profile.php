@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/teman_singgah/koneksi.php';
 
 $host_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -66,11 +66,11 @@ $user_logged_in = isset($_SESSION['user_id']);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><?= htmlspecialchars($host['nama']) ?> | Teman Singgah</title>
-    <link rel="icon" href="/teman_singgah/assets/logo/logo_temansinggah.svg" />
-    <link rel="stylesheet" href="/teman_singgah/components/root.css" />
-    <link rel="stylesheet" href="/teman_singgah/components/navbar.css" />
-    <link rel="stylesheet" href="/teman_singgah/components/footer.css" />
-    <link rel="stylesheet" href="/teman_singgah/popups/auth.css" />
+    <link rel="icon" href="../../assets/logo/logo_temansinggah.svg" />
+    <link rel="stylesheet" href="../../components/root.css" />
+    <link rel="stylesheet" href="../../components/navbar.css" />
+    <link rel="stylesheet" href="../../components/footer.css" />
+    <link rel="stylesheet" href="../../popups/auth.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -523,8 +523,8 @@ $user_logged_in = isset($_SESSION['user_id']);
         </div>
     </footer>
 
-    <script src="/teman_singgah/components/navbar.js"></script>
-    <script src="/teman_singgah/popups/auth.js"></script>
+    <script src="../../components/navbar.js?v=dropdown-20260622"></script>
+    <script src="../../popups/auth.js"></script>
 </body>
 
 </html>

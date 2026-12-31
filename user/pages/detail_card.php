@@ -1,11 +1,19 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 require_once '../../koneksi.php';
 
 $listing_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($listing_id <= 0) {
   header('Location: ../../index.php');
   exit;
+}
+
+$isLoggedIn = isset($_SESSION['id']);
+$userInitial = $isLoggedIn ? strtoupper(mb_substr($_SESSION['nama'] ?? '', 0, 1)) : '';
+$userName = $_SESSION['nama'] ?? '';
+$userPhoto = '';
+if (!empty($_SESSION['photo']) && file_exists("../../assets/uploads/photos/" . $_SESSION['photo'])) {
+  $userPhoto = "/teman_singgah/assets/uploads/photos/" . htmlspecialchars($_SESSION['photo']);
 }
 
 $stmt = mysqli_prepare($koneksi, "
@@ -100,7 +108,37 @@ $bulan_id = [
 $host_initial = strtoupper(mb_substr($listing['host_nama'], 0, 1));
 $host_year = date('Y', strtotime($listing['host_bergabung']));
 $tipe_label = ucfirst($listing['tipe_properti']);
-$can_review = isset($_SESSION['id']);
+$review_booking_id = null;
+$can_review = false;
+
+if ($isLoggedIn && (int) $listing['host_id'] !== (int) $_SESSION['id']) {
+  $stmt = mysqli_prepare($koneksi, "
+      SELECT b.id
+      FROM bookings b
+      WHERE b.user_id = ?
+        AND b.listing_id = ?
+        AND (
+          b.status = 'selesai'
+          OR (b.status IN ('dikonfirmasi', 'confirmed') AND b.checkout <= CURDATE())
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM reviews r
+          WHERE r.user_id = b.user_id
+            AND (r.booking_id = b.id OR (r.booking_id IS NULL AND r.listing_id = b.listing_id))
+        )
+      ORDER BY b.checkout DESC, b.id DESC
+      LIMIT 1
+  ");
+  mysqli_stmt_bind_param($stmt, 'ii', $_SESSION['id'], $listing_id);
+  mysqli_stmt_execute($stmt);
+  $eligible_review_booking = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+  mysqli_stmt_close($stmt);
+
+  if ($eligible_review_booking) {
+    $review_booking_id = (int) $eligible_review_booking['id'];
+    $can_review = true;
+  }
+}
 
 $stmt = mysqli_prepare($koneksi, "
     SELECT * FROM listing_rooms
@@ -222,7 +260,7 @@ $unavailable = array_unique($unavailable);
   <link rel="stylesheet" href="../../components/footer.css" />
   <link rel="stylesheet" href="../../popups/auth.css" />
   <link rel="stylesheet" href="../../popups/review_popup.css" />
-  <link rel="stylesheet" href="../styles/detail_card.css" />
+  <link rel="stylesheet" href="../styles/detail_card.css?v=calendar-20260618" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -325,14 +363,25 @@ $unavailable = array_unique($unavailable);
           <button class="ghost-button">Ganti ke host</button>
         </a>
         <div class="icon-buttons">
-          <button class="icon-button profile" aria-label="Profile">
-            <?= isset($_SESSION['nama']) ? strtoupper(mb_substr($_SESSION['nama'], 0, 1)) : '' ?>
-          </button>
-          <button class="icon-button hamburger" aria-label="Hamburger">
+          <?php if ($isLoggedIn): ?>
+            <button class="icon-button profile" aria-label="Profile" <?= $userPhoto ? 'style="padding:0;overflow:hidden;"' : '' ?>>
+              <?php if ($userPhoto): ?>
+                <img src="<?= $userPhoto ?>" alt="Foto Profil"
+                  style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+              <?php else: ?>
+                <?= htmlspecialchars($userInitial) ?>
+              <?php endif; ?>
+            </button>
+          <?php else: ?>
+            <button class="icon-button profile hidden" aria-label="Profile"></button>
+          <?php endif; ?>
+          <button class="icon-button hamburger <?= $isLoggedIn ? 'hidden' : '' ?>" aria-label="Hamburger">
             <i class="ph-bold ph-list"></i>
           </button>
         </div>
         <div id="hamburgerDropdown"></div>
+        <div id="languagePopup"></div>
+        <div id="authPopup"></div>
       </div>
     </nav>
   </header>
@@ -605,7 +654,7 @@ $unavailable = array_unique($unavailable);
         </section>
 
         <!-- ULASAN -->
-        <section class="reviews-section">
+        <section class="reviews-section" id="reviews">
           <div class="reviews-header">
             <h3 class="section-title">Ulasan Tamu</h3>
             <div class="reviews-summary-wrap">
@@ -743,7 +792,8 @@ $unavailable = array_unique($unavailable);
             </div>
             <div class="booking-field">
               <label>Jumlah Tamu</label>
-              <input type="text" class="guest-input" id="guestInput" value="1 Pengunjung" />
+              <input type="text" inputmode="none" class="guest-input" id="guestInput" value="1 Pengunjung"
+                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly />
             </div>
             <div class="booking-field">
               <label>Kode Promo</label>
@@ -793,6 +843,7 @@ $unavailable = array_unique($unavailable);
           </div>
           <form id="reviewForm" class="review-form">
             <input type="hidden" name="listing_id" value="<?= $listing_id ?>" />
+            <input type="hidden" name="booking_id" value="<?= (int) $review_booking_id ?>" />
             <input type="hidden" name="rating" id="ratingInput" value="0" />
             <div class="review-field">
               <label class="review-field-label" for="reviewComment">Komentar</label>
@@ -871,12 +922,12 @@ $unavailable = array_unique($unavailable);
     window.BASE_LISTING_PRICE = <?= (int) $listing['harga_malam'] ?>;
   </script>
 
-  <script src="../../components/navbar.js"></script>
+  <script src="../../components/navbar.js?v=dropdown-20260622"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     window.UNAVAILABLE_DATES = <?= json_encode(array_values($unavailable)) ?>;
   </script>
-  <script src="../scripts/detail_card.js?v=map-20260618"></script>
+  <script src="../scripts/detail_card.js?v=calendar-popupfix-20260619"></script>
   <?php if ($can_review): ?>
     <script src="../../popups/review_popup.js"></script>
   <?php endif; ?>

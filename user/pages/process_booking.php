@@ -1,6 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 require_once '../../koneksi.php';
+require_once '../../includes/booking_email_notifications.php';
 
 if (!isset($_SESSION['id'])) {
     header('Location: /teman_singgah/index.php?auth=login');
@@ -60,7 +61,45 @@ function validatePromo(mysqli $db, string $kode, int $user_id, int $jumlah_malam
     ];
 }
 
+function redirectBookingError(mysqli $db, string $message, string $redirect_params, bool $rollback = false): void
+{
+    if ($rollback) {
+        $db->rollback();
+    }
+    $_SESSION['booking_error'] = $message;
+    header("Location: payment_confirm.php?$redirect_params");
+    exit;
+}
+
+function dateRangeNights(string $checkin, string $checkout): array
+{
+    $nights = [];
+    $period = new DatePeriod(
+        new DateTime($checkin),
+        new DateInterval('P1D'),
+        new DateTime($checkout)
+    );
+    foreach ($period as $date) {
+        $nights[] = $date->format('Y-m-d');
+    }
+    return $nights;
+}
+
+function maxBookedPerNight(array $bookings, array $nights): int
+{
+    $counter = array_fill_keys($nights, 0);
+    foreach ($bookings as $booking) {
+        foreach (dateRangeNights($booking['checkin'], $booking['checkout']) as $night) {
+            if (isset($counter[$night])) {
+                $counter[$night]++;
+            }
+        }
+    }
+    return empty($counter) ? 0 : max($counter);
+}
+
 $user_id = $_SESSION['id'];
+ensureEmailNotificationSchema($koneksi);
 $listing_id = intval($_POST['listing_id'] ?? 0);
 $room_id = intval($_POST['room_id'] ?? 0) ?: null;
 $checkin = trim($_POST['checkin'] ?? '');
@@ -70,11 +109,17 @@ $metode = trim($_POST['metode_bayar'] ?? 'gopay');
 $kode_promo = strtoupper(trim($_POST['kode_promo'] ?? ''));
 $waktu_bayar = trim($_POST['waktu_bayar'] ?? 'now');
 $tipe_bayar = $waktu_bayar === 'later' ? 'dp' : 'lunas';
-$no_hp = trim($_POST['no_hp'] ?? '');
+$metode_ewallet = ['gopay', 'ovo', 'dana'];
+$metode_kartu = ['visa', 'mastercard'];
+$metode_diizinkan = array_merge($metode_ewallet, $metode_kartu);
+
+$no_hp = preg_replace('/\D+/', '', trim($_POST['no_hp'] ?? ''));
 $nama_kartu = trim($_POST['nama_kartu'] ?? '');
-$nomor_kartu = preg_replace('/\s+/', '', trim($_POST['nomor_kartu'] ?? ''));
-$expired_kartu = trim($_POST['expired_kartu'] ?? '');
-$cvv = trim($_POST['cvv'] ?? '');
+$nomor_kartu_input = preg_replace('/\D+/', '', trim($_POST['nomor_kartu'] ?? ''));
+
+if (!in_array($metode, $metode_diizinkan, true)) {
+    $metode = 'gopay';
+}
 
 $redirect_params = http_build_query([
     'listing_id' => $listing_id,
@@ -86,38 +131,141 @@ $redirect_params = http_build_query([
 ]);
 
 if (!$listing_id || !$checkin || !$checkout) {
-    $_SESSION['booking_error'] = 'Data tidak lengkap.';
-    header("Location: payment_confirm.php?$redirect_params");
-    exit;
+    redirectBookingError($koneksi, 'Data tidak lengkap.', $redirect_params);
+}
+
+if (in_array($metode, $metode_ewallet, true) && !preg_match('/^[0-9]{8,14}$/', $no_hp)) {
+    redirectBookingError($koneksi, 'Nomor HP pembayaran tidak valid.', $redirect_params);
+}
+
+if (in_array($metode, $metode_kartu, true)) {
+    if (!preg_match('/^[0-9]{4}$/', $nomor_kartu_input) && !preg_match('/^[0-9]{13,19}$/', $nomor_kartu_input)) {
+        redirectBookingError($koneksi, 'Data kartu tidak valid.', $redirect_params);
+    }
+    if ($nama_kartu === '') {
+        redirectBookingError($koneksi, 'Nama pemilik kartu wajib diisi.', $redirect_params);
+    }
 }
 
 $tgl_in = DateTime::createFromFormat('Y-m-d', $checkin);
 $tgl_out = DateTime::createFromFormat('Y-m-d', $checkout);
 if (!$tgl_in || !$tgl_out || $tgl_out <= $tgl_in) {
-    $_SESSION['booking_error'] = 'Tanggal tidak valid.';
-    header("Location: payment_confirm.php?$redirect_params");
-    exit;
+    redirectBookingError($koneksi, 'Tanggal tidak valid.', $redirect_params);
+}
+if ($tgl_in < new DateTime('today')) {
+    redirectBookingError($koneksi, 'Tanggal check-in tidak boleh di masa lalu.', $redirect_params);
 }
 $jumlah_malam = (int) $tgl_in->diff($tgl_out)->days;
+$nights = dateRangeNights($checkin, $checkout);
 
-if ($room_id) {
-    $stmt = $koneksi->prepare("SELECT harga_malam FROM listing_rooms WHERE id = ? AND listing_id = ? LIMIT 1");
-    $stmt->bind_param('ii', $room_id, $listing_id);
-} else {
-    $stmt = $koneksi->prepare("SELECT harga_malam FROM listings WHERE id = ? AND status = 'aktif' LIMIT 1");
-    $stmt->bind_param('i', $listing_id);
-}
+$koneksi->begin_transaction();
+
+$stmt = $koneksi->prepare("
+    SELECT id, harga_malam, max_tamu
+    FROM listings
+    WHERE id = ? AND status = 'aktif'
+    LIMIT 1
+    FOR UPDATE
+");
+$stmt->bind_param('i', $listing_id);
 $stmt->execute();
-$row_harga = $stmt->get_result()->fetch_assoc();
+$listing = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
-if (!$row_harga) {
-    $_SESSION['booking_error'] = 'Penginapan tidak ditemukan.';
-    header("Location: payment_confirm.php?$redirect_params");
-    exit;
+if (!$listing) {
+    redirectBookingError($koneksi, 'Penginapan tidak ditemukan.', $redirect_params, true);
 }
 
-$harga_malam = (float) $row_harga['harga_malam'];
+$stmt = $koneksi->prepare("SELECT COUNT(*) AS total FROM listing_rooms WHERE listing_id = ?");
+$stmt->bind_param('i', $listing_id);
+$stmt->execute();
+$has_rooms = ((int) $stmt->get_result()->fetch_assoc()['total']) > 0;
+$stmt->close();
+
+$room = null;
+if ($has_rooms) {
+    if (!$room_id) {
+        redirectBookingError($koneksi, 'Pilih kamar terlebih dahulu.', $redirect_params, true);
+    }
+
+    $stmt = $koneksi->prepare("
+        SELECT id, harga_malam, max_tamu, stok
+        FROM listing_rooms
+        WHERE id = ? AND listing_id = ?
+        LIMIT 1
+        FOR UPDATE
+    ");
+    $stmt->bind_param('ii', $room_id, $listing_id);
+    $stmt->execute();
+    $room = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if (!$room) {
+        redirectBookingError($koneksi, 'Kamar tidak ditemukan.', $redirect_params, true);
+    }
+}
+
+$kapasitas = $room ? (int) $room['max_tamu'] : (int) $listing['max_tamu'];
+if ($jumlah_tamu < 1 || $jumlah_tamu > $kapasitas) {
+    redirectBookingError($koneksi, "Jumlah tamu melebihi kapasitas maksimal ({$kapasitas} tamu).", $redirect_params, true);
+}
+
+$stmt = $koneksi->prepare("
+    SELECT blocked_date
+    FROM blocked_dates
+    WHERE listing_id = ?
+      AND unlocked_at IS NULL
+      AND blocked_date >= ?
+      AND blocked_date < ?
+      AND (room_id IS NULL OR room_id = ?)
+    LIMIT 1
+");
+$room_id_for_block = $room_id ?: 0;
+$stmt->bind_param('issi', $listing_id, $checkin, $checkout, $room_id_for_block);
+$stmt->execute();
+$blocked = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+if ($blocked) {
+    redirectBookingError($koneksi, 'Tanggal yang dipilih sedang tidak tersedia.', $redirect_params, true);
+}
+
+$active_status_sql = "('menunggu','dikonfirmasi','confirmed')";
+if ($room) {
+    $stmt = $koneksi->prepare("
+        SELECT checkin, checkout
+        FROM bookings
+        WHERE listing_id = ?
+          AND (room_id = ? OR room_id IS NULL)
+          AND status IN $active_status_sql
+          AND checkin < ?
+          AND checkout > ?
+        FOR UPDATE
+    ");
+    $stmt->bind_param('iiss', $listing_id, $room_id, $checkout, $checkin);
+    $stok_total = max(1, (int) ($room['stok'] ?? 1));
+} else {
+    $stmt = $koneksi->prepare("
+        SELECT checkin, checkout
+        FROM bookings
+        WHERE listing_id = ?
+          AND status IN $active_status_sql
+          AND checkin < ?
+          AND checkout > ?
+        FOR UPDATE
+    ");
+    $stmt->bind_param('iss', $listing_id, $checkout, $checkin);
+    $stok_total = 1;
+}
+$stmt->execute();
+$overlap_bookings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
+if (maxBookedPerNight($overlap_bookings, $nights) >= $stok_total) {
+    redirectBookingError($koneksi, 'Tanggal sudah penuh. Pilih tanggal lain.', $redirect_params, true);
+}
+
+$harga_malam = (float) ($room['harga_malam'] ?? $listing['harga_malam']);
 $subtotal = $harga_malam * $jumlah_malam;
 $diskon_amt = 0;
 $promo_id = null;
@@ -125,9 +273,7 @@ $promo_id = null;
 if ($kode_promo) {
     $cek = validatePromo($koneksi, $kode_promo, $user_id, $jumlah_malam);
     if (!$cek['valid']) {
-        $_SESSION['booking_error'] = $cek['message'];
-        header("Location: payment_confirm.php?$redirect_params");
-        exit;
+        redirectBookingError($koneksi, $cek['message'], $redirect_params, true);
     }
     $promo_id = $cek['promo_id'];
     $diskon_amt = $subtotal * ($cek['diskon'] / 100);
@@ -136,28 +282,8 @@ if ($kode_promo) {
 $biaya_layanan = (int) round(($subtotal - $diskon_amt) * 0.05);
 $total_harga = $subtotal - $diskon_amt + $biaya_layanan;
 
-$dp_amount = $tipe_bayar === 'dp' ? (int) round($total_harga * 0.30) : $total_harga;
+$dp_amount = $tipe_bayar === 'dp' ? (int) round($total_harga * 0.10) : $total_harga;
 $sisa_bayar = $total_harga - $dp_amount;
-
-$cek_overlap = $koneksi->prepare("
-    SELECT id FROM bookings
-    WHERE listing_id = ?
-      AND status NOT IN ('dibatalkan')
-      AND checkin  < ?
-      AND checkout > ?
-    LIMIT 1
-");
-$cek_overlap->bind_param('iss', $listing_id, $checkout, $checkin);
-$cek_overlap->execute();
-$cek_overlap->store_result();
-
-if ($cek_overlap->num_rows > 0) {
-    $cek_overlap->close();
-    $_SESSION['booking_error'] = 'Tanggal sudah dipesan. Pilih tanggal lain.';
-    header("Location: payment_confirm.php?$redirect_params");
-    exit;
-}
-$cek_overlap->close();
 
 $stmt = $koneksi->prepare("
     INSERT INTO bookings
@@ -192,17 +318,20 @@ if ($stmt->execute()) {
     }
 
     $jumlah_trx = $dp_amount;
-    $trx_no_hp = $no_hp ?: null;
-    $trx_nama_kartu = $nama_kartu ?: null;
-    $trx_nomor_kartu = $nomor_kartu ?: null;
-    $trx_expired_kartu = $expired_kartu ?: null;
-    $trx_cvv = $cvv ?: null;
+    $is_kartu = in_array($metode, $metode_kartu, true);
+    $last4 = $is_kartu ? substr($nomor_kartu_input, -4) : '';
+
+    $trx_no_hp = in_array($metode, $metode_ewallet, true) ? $no_hp : null;
+    $trx_nama_kartu = $is_kartu ? $nama_kartu : null;
+    $trx_nomor_kartu = $is_kartu ? '**** **** **** ' . $last4 : null;
+    $trx_expired_kartu = null;
+    $trx_cvv = null;
 
     $trx = $koneksi->prepare("
     INSERT INTO transactions
         (booking_id, jumlah, metode, no_hp, nama_kartu,
          nomor_kartu, expired_kartu, cvv, status, dibayar_pada)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'sukses', NOW())
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', NOW())
 ");
     $trx->bind_param(
         'idssssss',
@@ -215,7 +344,10 @@ if ($stmt->execute()) {
         $trx_expired_kartu,
         $trx_cvv
     );
-    $trx->execute();
+    if (!$trx->execute()) {
+        $trx->close();
+        redirectBookingError($koneksi, 'Gagal menyimpan transaksi pembayaran. Coba lagi.', $redirect_params, true);
+    }
     $trx->close();
 
     if ($promo_id) {
@@ -231,14 +363,13 @@ if ($stmt->execute()) {
     }
 
     $_SESSION['last_booking_id'] = $booking_id;
+    $koneksi->commit();
+    sendBookingConfirmationEmail($koneksi, $booking_id);
     $koneksi->close();
     header('Location: payment_success.php');
     exit;
 
 } else {
     $stmt->close();
-    $koneksi->close();
-    $_SESSION['booking_error'] = 'Gagal menyimpan reservasi. Coba lagi.';
-    header("Location: payment_confirm.php?$redirect_params");
-    exit;
+    redirectBookingError($koneksi, 'Gagal menyimpan reservasi. Coba lagi.', $redirect_params, true);
 }

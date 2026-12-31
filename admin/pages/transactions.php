@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 require_once '../../koneksi.php';
 
 if (!isset($_SESSION['id']) || $_SESSION['role'] !== 'Admin') {
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
       $s->bind_param('i', $id);
       $s->execute();
       $s->close();
-      $s = $koneksi->prepare("UPDATE bookings SET status = 'confirmed' WHERE id = ?");
+      $s = $koneksi->prepare("UPDATE bookings SET status = 'dikonfirmasi' WHERE id = ?");
       $s->bind_param('i', $booking_id);
       $s->execute();
       $s->close();
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
       $s->bind_param('i', $id);
       $s->execute();
       $s->close();
-      $s = $koneksi->prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?");
+      $s = $koneksi->prepare("UPDATE bookings SET status = 'dibatalkan' WHERE id = ?");
       $s->bind_param('i', $booking_id);
       $s->execute();
       $s->close();

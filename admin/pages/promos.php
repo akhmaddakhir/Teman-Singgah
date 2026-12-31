@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/session.php';
 require_once '../../koneksi.php';
 
 if (!isset($_SESSION['id']) || $_SESSION['role'] !== 'Admin') {
@@ -89,9 +89,9 @@ $promos = $koneksi->query("
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Promo & Deals | Admin Teman Singgah</title>
-    <link rel="icon" href="/teman_singgah/assets/logo/logo_temansinggah.svg" />
-    <link rel="stylesheet" href="/teman_singgah/components/root.css" />
-    <link rel="stylesheet" href="/teman_singgah/admin/dashboard.css" />
+    <link rel="icon" href="../../assets/logo/logo_temansinggah.svg" />
+    <link rel="stylesheet" href="../../components/root.css" />
+    <link rel="stylesheet" href="../../admin/dashboard.css" />
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
         rel="stylesheet" />
@@ -217,7 +217,7 @@ $promos = $koneksi->query("
 
         .per-user-badge {
             font-size: 11px;
-            color: #888;
+            color: var(--color-text-secondary);
             margin-top: 3px;
         }
 
@@ -593,7 +593,7 @@ $promos = $koneksi->query("
 
         .detail-desk {
             font-size: 13px;
-            color: #888;
+            color: var(--color-text-secondary);
             margin: 4px 0 0;
             line-height: 1.6;
         }
@@ -950,7 +950,7 @@ $promos = $koneksi->query("
         </div>
     </div>
 
-    <script src="/teman_singgah/admin/dashboard.js"></script>
+    <script src="../../admin/dashboard.js"></script>
     <script>
         document.getElementById('promoSearch').addEventListener('input', function () {
             const q = this.value.toLowerCase();

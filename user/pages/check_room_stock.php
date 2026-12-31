@@ -2,24 +2,29 @@
 function syncRoomStock(mysqli $koneksi, int $listing_id, int $room_id): void
 {
     // Ambil stok total kamar
-    $r = mysqli_query(
-        $koneksi,
-        "SELECT stok FROM listing_rooms 
-         WHERE id = $room_id AND listing_id = $listing_id LIMIT 1"
-    );
-    $row = mysqli_fetch_assoc($r);
+    $stmt = $koneksi->prepare("
+        SELECT stok FROM listing_rooms
+        WHERE id = ? AND listing_id = ?
+        LIMIT 1
+    ");
+    $stmt->bind_param('ii', $room_id, $listing_id);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
     if (!$row)
         return;
     $stok_total = (int) $row['stok'];
 
     // Hitung booking aktif per tanggal untuk kamar ini
-    $r = mysqli_query(
-        $koneksi,
-        "SELECT checkin, checkout FROM bookings
-         WHERE listing_id = $listing_id 
-         AND room_id = $room_id
-         AND status IN ('menunggu','dikonfirmasi')"
-    );
+    $stmt = $koneksi->prepare("
+        SELECT checkin, checkout FROM bookings
+        WHERE listing_id = ?
+          AND (room_id = ? OR room_id IS NULL)
+          AND status IN ('menunggu','dikonfirmasi','confirmed')
+    ");
+    $stmt->bind_param('ii', $listing_id, $room_id);
+    $stmt->execute();
+    $r = $stmt->get_result();
 
     $counter = [];
     while ($b = mysqli_fetch_assoc($r)) {
@@ -33,6 +38,7 @@ function syncRoomStock(mysqli $koneksi, int $listing_id, int $room_id): void
             $counter[$key] = ($counter[$key] ?? 0) + 1;
         }
     }
+    $stmt->close();
 
     $now = date('Y-m-d');
 
@@ -41,48 +47,60 @@ function syncRoomStock(mysqli $koneksi, int $listing_id, int $room_id): void
         if ($date < $now)
             continue;
 
-        $esc = mysqli_real_escape_string($koneksi, $date);
-        $chk = mysqli_query(
-            $koneksi,
-            "SELECT id FROM blocked_dates
-             WHERE listing_id = $listing_id AND room_id = $room_id
-             AND blocked_date = '$esc' AND blocked_by = 'system' AND unlocked_at IS NULL"
-        );
-        $exists = mysqli_num_rows($chk) > 0;
+        $stmt = $koneksi->prepare("
+            SELECT id FROM blocked_dates
+            WHERE listing_id = ? AND room_id = ?
+              AND blocked_date = ? AND blocked_by = 'system' AND unlocked_at IS NULL
+        ");
+        $stmt->bind_param('iis', $listing_id, $room_id, $date);
+        $stmt->execute();
+        $exists = $stmt->get_result()->num_rows > 0;
+        $stmt->close();
 
         if ($booked >= $stok_total && !$exists) {
-            mysqli_query(
-                $koneksi,
-                "INSERT IGNORE INTO blocked_dates
-                 (listing_id, room_id, blocked_date, blocked_by, reason)
-                 VALUES ($listing_id, $room_id, '$esc', 'system', 'Stok kamar penuh')"
-            );
+            $stmt = $koneksi->prepare("
+                INSERT IGNORE INTO blocked_dates
+                    (listing_id, room_id, blocked_date, blocked_by, reason)
+                VALUES (?, ?, ?, 'system', 'Stok kamar penuh')
+            ");
+            $stmt->bind_param('iis', $listing_id, $room_id, $date);
+            $stmt->execute();
+            $stmt->close();
         } elseif ($booked < $stok_total && $exists) {
-            mysqli_query(
-                $koneksi,
-                "UPDATE blocked_dates SET unlocked_at = NOW()
-                 WHERE listing_id = $listing_id AND room_id = $room_id
-                 AND blocked_date = '$esc' AND blocked_by = 'system' AND unlocked_at IS NULL"
-            );
+            $stmt = $koneksi->prepare("
+                UPDATE blocked_dates SET unlocked_at = NOW()
+                WHERE listing_id = ? AND room_id = ?
+                  AND blocked_date = ? AND blocked_by = 'system' AND unlocked_at IS NULL
+            ");
+            $stmt->bind_param('iis', $listing_id, $room_id, $date);
+            $stmt->execute();
+            $stmt->close();
         }
     }
 
     // Buka tanggal yang tidak ada booking sama sekali
     if (empty($counter)) {
-        mysqli_query(
-            $koneksi,
-            "UPDATE blocked_dates SET unlocked_at = NOW()
-             WHERE listing_id = $listing_id AND room_id = $room_id
-             AND blocked_by = 'system' AND unlocked_at IS NULL"
-        );
+        $stmt = $koneksi->prepare("
+            UPDATE blocked_dates SET unlocked_at = NOW()
+            WHERE listing_id = ? AND room_id = ?
+              AND blocked_by = 'system' AND unlocked_at IS NULL
+        ");
+        $stmt->bind_param('ii', $listing_id, $room_id);
+        $stmt->execute();
+        $stmt->close();
     } else {
-        $tanggal_ada = "'" . implode("','", array_keys($counter)) . "'";
-        mysqli_query(
-            $koneksi,
-            "UPDATE blocked_dates SET unlocked_at = NOW()
-             WHERE listing_id = $listing_id AND room_id = $room_id
-             AND blocked_by = 'system' AND unlocked_at IS NULL
-             AND blocked_date NOT IN ($tanggal_ada)"
-        );
+        $tanggal_ada = array_keys($counter);
+        $placeholders = implode(',', array_fill(0, count($tanggal_ada), '?'));
+        $types = 'ii' . str_repeat('s', count($tanggal_ada));
+        $params = array_merge([$listing_id, $room_id], $tanggal_ada);
+        $stmt = $koneksi->prepare("
+            UPDATE blocked_dates SET unlocked_at = NOW()
+            WHERE listing_id = ? AND room_id = ?
+              AND blocked_by = 'system' AND unlocked_at IS NULL
+              AND blocked_date NOT IN ($placeholders)
+        ");
+        $stmt->bind_param($types, ...$params);
+        $stmt->execute();
+        $stmt->close();
     }
 }
